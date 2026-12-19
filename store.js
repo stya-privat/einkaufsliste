@@ -1,0 +1,123 @@
+// Datenhaltung: lokal (localStorage) oder geteilt über Firebase Firestore.
+import { norm } from './catalog.js';
+
+const emptyMeta = () => ({ stats: {}, names: {}, learned: {}, orders: {}, watch: [] });
+export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+class LocalStore {
+  constructor() {
+    this.mode = 'local';
+    const raw = JSON.parse(localStorage.getItem('ekl-local') || 'null');
+    this.state = raw || { items: {}, meta: emptyMeta() };
+    this.state.meta = { ...emptyMeta(), ...this.state.meta };
+    this.subs = new Set();
+  }
+  async init() { this.emit(); }
+  subscribe(cb) { this.subs.add(cb); cb(this.state); return () => this.subs.delete(cb); }
+  emit() { localStorage.setItem('ekl-local', JSON.stringify(this.state)); this.subs.forEach(cb => cb(this.state)); }
+  async addItem(it) { this.state.items[it.id] = it; this.emit(); }
+  async updateItem(id, patch) { if (this.state.items[id]) Object.assign(this.state.items[id], patch); this.emit(); }
+  async deleteItem(id) { delete this.state.items[id]; this.emit(); }
+  async bumpStat(list, name) {
+    const k = norm(name); const m = this.state.meta;
+    (m.stats[list] ||= {}); m.stats[list][k] = (m.stats[list][k] || 0) + 1; m.names[k] = name; this.emit();
+  }
+  async setLearned(name, cat) { this.state.meta.learned[norm(name)] = cat; this.emit(); }
+  async setOrder(list, order) { this.state.meta.orders[list] = order; this.emit(); }
+  async setWatch(watch) { this.state.meta.watch = watch; this.emit(); }
+  async forgetStat(list, key) { delete this.state.meta.stats[list]?.[key]; this.emit(); }
+}
+
+class CloudStore {
+  constructor(config, householdId) {
+    this.mode = 'cloud'; this.config = config; this.hid = householdId;
+    this.state = { items: {}, meta: emptyMeta() };
+    this.subs = new Set(); this.ready = false; this.status = 'verbinde…';
+  }
+  async init() {
+    const appMod = await import('./vendor/firebase-app.js');
+    const authMod = await import('./vendor/firebase-auth.js');
+    const fs = await import('./vendor/firebase-firestore.js');
+    this.fs = fs;
+    const app = appMod.initializeApp(this.config);
+    const auth = authMod.getAuth(app);
+    await auth.authStateReady();
+    if (!auth.currentUser) await authMod.signInAnonymously(auth); // offline: gespeicherte Anmeldung wird weiterverwendet
+    let db;
+    try { db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+    catch { db = fs.getFirestore(app); }
+    this.db = db;
+    this.metaRef = fs.doc(db, 'households', this.hid);
+    this.itemsCol = fs.collection(db, 'households', this.hid, 'items');
+    fs.setDoc(this.metaRef, { touchedAt: fs.serverTimestamp() }, { merge: true }).catch(() => {});
+    fs.onSnapshot(this.metaRef, (snap) => {
+      const d = snap.data() || {};
+      this.state.meta = { ...emptyMeta(), ...d };
+      this.emit();
+    }, (e) => this.fail(e));
+    fs.onSnapshot(this.itemsCol, (qs) => {
+      const items = {};
+      qs.forEach(d => { items[d.id] = { ...d.data(), id: d.id }; });
+      this.state.items = items;
+      this.status = qs.metadata.fromCache ? 'offline' : 'synchron';
+      this.ready = true;
+      this.emit();
+    }, (e) => this.fail(e));
+  }
+  fail(e) { console.error(e); this.status = 'Fehler: ' + (e.code || e.message); this.emit(); }
+  subscribe(cb) { this.subs.add(cb); cb(this.state); return () => this.subs.delete(cb); }
+  emit() { this.subs.forEach(cb => cb(this.state)); }
+  // Optimistisch lokal anwenden. Schreibvorgänge nicht abwarten: ohne Empfang landen sie
+  // in der Offline-Warteschlange von Firestore und werden später automatisch synchronisiert.
+  w(promise) { promise.catch(e => this.fail(e)); }
+  async addItem(it) { this.state.items[it.id] = it; this.emit(); this.w(this.fs.setDoc(this.fs.doc(this.itemsCol, it.id), it)); }
+  async updateItem(id, patch) {
+    if (this.state.items[id]) Object.assign(this.state.items[id], patch); this.emit();
+    this.w(this.fs.updateDoc(this.fs.doc(this.itemsCol, id), patch));
+  }
+  async deleteItem(id) { delete this.state.items[id]; this.emit(); this.w(this.fs.deleteDoc(this.fs.doc(this.itemsCol, id))); }
+  async bumpStat(list, name) {
+    const { updateDoc, FieldPath, increment } = this.fs; const k = norm(name);
+    this.w(updateDoc(this.metaRef, new FieldPath('stats', list, k), increment(1), new FieldPath('names', k), name));
+  }
+  async setLearned(name, cat) { this.w(this.fs.updateDoc(this.metaRef, new this.fs.FieldPath('learned', norm(name)), cat)); }
+  async setOrder(list, order) { this.w(this.fs.updateDoc(this.metaRef, new this.fs.FieldPath('orders', list), order)); }
+  async setWatch(watch) { this.w(this.fs.updateDoc(this.metaRef, { watch })); }
+  async forgetStat(list, key) { this.w(this.fs.updateDoc(this.metaRef, new this.fs.FieldPath('stats', list, key), this.fs.deleteField())); }
+
+  // Lokale Daten beim ersten Verbinden hochladen
+  async importLocal(local) {
+    for (const it of Object.values(local.items || {})) this.fs.setDoc(this.fs.doc(this.itemsCol, it.id), it);
+    const m = local.meta || {};
+    const { setDoc } = this.fs;
+    setDoc(this.metaRef, { stats: m.stats || {}, names: m.names || {}, learned: m.learned || {}, orders: m.orders || {}, watch: m.watch || [] }, { merge: true });
+  }
+}
+
+export function householdId() { return localStorage.getItem('ekl-household'); }
+export function setHouseholdId(id) { localStorage.setItem('ekl-household', id); }
+export function makeHouseholdId() {
+  const a = new Uint8Array(20); crypto.getRandomValues(a);
+  return Array.from(a, b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('').replace(/(.{5})(?!$)/g, '$1-');
+}
+
+export async function createStore() {
+  const cfg = window.FIREBASE_CONFIG;
+  if (cfg && cfg.apiKey) {
+    let hid = householdId();
+    const fresh = !hid;
+    if (!hid) { hid = makeHouseholdId(); setHouseholdId(hid); }
+    const s = new CloudStore(cfg, hid);
+    try {
+      await s.init();
+      const local = JSON.parse(localStorage.getItem('ekl-local') || 'null');
+      if (fresh && local && Object.keys(local.items || {}).length && !localStorage.getItem('ekl-imported')) {
+        await s.importLocal(local); localStorage.setItem('ekl-imported', '1');
+      }
+      return s;
+    } catch (e) {
+      console.error('Cloud nicht verfügbar, nutze lokale Daten', e);
+    }
+  }
+  const l = new LocalStore(); await l.init(); return l;
+}
