@@ -10,7 +10,9 @@ class LocalStore {
     const raw = JSON.parse(localStorage.getItem('ekl-local') || 'null');
     this.state = raw || { items: {}, meta: emptyMeta() };
     this.state.meta = { ...emptyMeta(), ...this.state.meta };
-    this.state.events ||= {}; this.state.recipes ||= {}; this.state.meals ||= {};
+    this.state.events ||= {};
+    this.state.notes ||= {};
+    this.state.kid ||= {}; this.state.recipes ||= {}; this.state.meals ||= {};
     this.subs = new Set();
   }
   async init() { this.emit(); }
@@ -30,6 +32,12 @@ class LocalStore {
   // Kalender
   async putEvent(ev) { this.state.events[ev.id] = { ...(this.state.events[ev.id] || {}), ...clean(ev) }; this.emit(); }
   async deleteEvent(ev) { delete this.state.events[ev.id]; this.emit(); }
+  // Pinnwand
+  async putNote(n) { const cur = this.state.notes[n.id] || {}; this.state.notes[n.id] = { ...cur, ...clean(n), hearts: { ...(cur.hearts || {}), ...(n.hearts || {}) } }; this.emit(); }
+  async deleteNote(id) { delete this.state.notes[id]; this.emit(); }
+  // Valentin-Bereich
+  async putKid(doc) { this.state.kid[doc.id] = { ...(this.state.kid[doc.id] || {}), ...clean(doc) }; this.emit(); }
+  async deleteKid(id) { delete this.state.kid[id]; this.emit(); }
   // Rezepte & Wochenplan
   async putRecipe(r) { this.state.recipes[r.id] = { ...(this.state.recipes[r.id] || {}), ...clean(r) }; this.emit(); }
   async deleteRecipe(id) { delete this.state.recipes[id]; this.emit(); }
@@ -44,7 +52,7 @@ const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !=
 class CloudStore {
   constructor(config, householdId) {
     this.mode = 'cloud'; this.config = config; this.hid = householdId;
-    this.state = { items: {}, meta: emptyMeta(), events: {}, recipes: {}, meals: {} };
+    this.state = { items: {}, meta: emptyMeta(), events: {}, notes: {}, kid: {} };
     this.subs = new Set(); this.ready = false; this.status = 'verbinde…';
   }
   async init() {
@@ -83,12 +91,26 @@ class CloudStore {
       this.state.events = events; this.calError = null;
       this.emit();
     }, (e) => { console.error(e); this.calError = e.code || e.message; this.emit(); }); // z. B. Regeln noch nicht aktualisiert
+    this.notesCol = fs.collection(db, 'households', this.hid, 'notes');
+    fs.onSnapshot(this.notesCol, (qs) => {
+      const notes = {};
+      qs.forEach(d => { notes[d.id] = { ...d.data(), id: d.id }; });
+      this.state.notes = notes; this.famError = null;
+      this.emit();
+    }, (e) => { console.error(e); this.famError = e.code || e.message; this.emit(); });
+    this.kidCol = fs.collection(db, 'households', this.hid, 'valentin');
+    fs.onSnapshot(this.kidCol, (qs) => {
+      const kid = {};
+      qs.forEach(d => { kid[d.id] = { ...d.data(), id: d.id }; });
+      this.state.kid = kid; this.kidError = null;
+      this.emit();
+    }, (e) => { console.error(e); this.kidError = e.code || e.message; this.emit(); });
     // Rezepte und Wochenplan (inkl. Meal-Prep-Vorrat)
-    for (const [name, key] of [['recipes', 'recipes'], ['meals', 'meals']]) {
+    for (const name of ['recipes', 'meals']) {
       const col = fs.collection(db, 'households', this.hid, name); this[name + 'Col'] = col;
       fs.onSnapshot(col, (qs) => {
         const out = {}; qs.forEach(d => { out[d.id] = { ...d.data(), id: d.id }; });
-        this.state[key] = out; this.recipeError = null; this.emit();
+        this.state[name] = out; this.recipeError = null; this.emit();
       }, (e) => { console.error(e); this.recipeError = e.code || e.message; this.emit(); });
     }
   }
@@ -130,6 +152,21 @@ class CloudStore {
       this.w(this.fs.deleteDoc(this.fs.doc(this.eventsCol, ev.id)));
     }
   }
+
+  // Pinnwand. merge: Herzchen anderer bleiben erhalten.
+  async putNote(n) {
+    const cur = this.state.notes[n.id] || {};
+    this.state.notes[n.id] = { ...cur, ...clean(n), hearts: { ...(cur.hearts || {}), ...(n.hearts || {}) } }; this.emit();
+    this.w(this.fs.setDoc(this.fs.doc(this.notesCol, n.id), clean(n), { merge: true }));
+  }
+  async deleteNote(id) { delete this.state.notes[id]; this.emit(); this.w(this.fs.deleteDoc(this.fs.doc(this.notesCol, id))); }
+  // Valentin-Bereich: ein Dokument pro Eintrag (Profil, U-Untersuchung, Impfung, Messung, Geschenkidee …)
+  async putKid(doc) {
+    const data = clean(doc);
+    this.state.kid[doc.id] = { ...(this.state.kid[doc.id] || {}), ...data }; this.emit();
+    this.w(this.fs.setDoc(this.fs.doc(this.kidCol, doc.id), data, { merge: true }));
+  }
+  async deleteKid(id) { delete this.state.kid[id]; this.emit(); this.w(this.fs.deleteDoc(this.fs.doc(this.kidCol, id))); }
 
   // Rezepte & Wochenplan
   async putRecipe(r) {

@@ -25,6 +25,8 @@ export function toGoogle(e) {
     end: gTime(e.end || e.start, allDay, true),
     extendedProperties: { private: { appId: e.id, rev: String(e.updatedAt || 0), who: (e.who || []).join(',') } },
   };
+  // Geburtstage: Erinnerung 7 Tage vorher (9 Uhr) und am Vortag (18 Uhr)
+  if (e.kind === 'birthday') body.reminders = { useDefault: false, overrides: [{ method: 'popup', minutes: 7 * 1440 - 9 * 60 }, { method: 'popup', minutes: 1440 - 18 * 60 }] };
   if (e.repeat) {
     const freq = { WEEKLY: 'FREQ=WEEKLY', BIWEEKLY: 'FREQ=WEEKLY;INTERVAL=2', MONTHLY: 'FREQ=MONTHLY', YEARLY: 'FREQ=YEARLY' }[e.repeat];
     const until = e.until ? `;UNTIL=${e.until.replace(/-/g, '')}${allDay ? '' : 'T225959Z'}` : '';

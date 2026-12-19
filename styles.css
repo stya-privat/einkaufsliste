@@ -124,8 +124,9 @@ h3.sec { margin: 18px 16px 8px; font-size: 17px; }
 
 /* ---------- Modul-Umschalter ---------- */
 .top { flex-wrap: wrap; }
-.modules { order: -1; flex-basis: 100%; display: flex; gap: 4px; background: var(--card); border-radius: 12px; padding: 3px; margin-bottom: 6px; }
-.mod { flex: 1; border: 0; background: none; border-radius: 9px; padding: 6px 4px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; text-decoration: none; white-space: nowrap; }
+.modules { display: flex; gap: 4px; background: var(--card); border-radius: 12px; padding: 3px; }
+.top .modules { order: -1; flex-basis: 100%; margin-bottom: 6px; }
+.mod { flex: 1 0 auto; border: 0; background: none; border-radius: 9px; padding: 6px 4px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; text-decoration: none; white-space: nowrap; }
 .mod.active { background: var(--accent); color: #fff; }
 
 /* ---------- Familienkalender ---------- */
@@ -167,6 +168,91 @@ h3.sec { margin: 18px 16px 8px; font-size: 17px; }
 .ev-edit .switch { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px; }
 .ev-edit .switch input { width: auto; }
 .note { background: color-mix(in srgb, var(--accent) 12%, var(--card)); border-radius: 10px; padding: 8px 10px; }
+
+/* ---------- Familie: Pinnwand, Geburtstage, Geschenke ---------- */
+.mod { position: relative; }
+.mod-badge { display: inline-block; margin-left: 4px; background: #e03131; color: #fff; font-size: 10px; font-weight: 700; border-radius: 9px; padding: 0 5px; line-height: 16px; vertical-align: 1px; }
+.right { text-align: right; } .spacer { height: 70px; }
+.today-card { margin-top: 2px; display: flex; flex-direction: column; gap: 4px; }
+.today-list { display: flex; flex-direction: column; gap: 2px; }
+.today-bday { text-align: left; }
+.note-bar textarea { flex: 1; border: 0; background: transparent; padding: 12px 8px; outline: none; resize: none; font: inherit; font-size: 16px; color: var(--text); min-height: 44px; }
+.note-bar .send { color: var(--accent); font-size: 20px; }
+.board { columns: 2; column-gap: 10px; padding: 0 16px; }
+@media (min-width: 640px) { .board { columns: 3; } }
+.board.old { opacity: .55; margin-top: 8px; }
+.pin { position: relative; break-inside: avoid; margin-bottom: 10px; background: var(--nb); color: var(--nt); border-radius: 4px 4px 14px 4px; padding: 12px 12px 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.12); cursor: pointer; transform: rotate(-.6deg); }
+.pin:nth-child(even) { transform: rotate(.7deg); }
+.pin.pinned { box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+.pin.fresh { outline: 2px solid var(--accent); }
+.pin-pin { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 18px; }
+.pin-new { position: absolute; top: 6px; right: 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; background: var(--accent); color: #fff; border-radius: 6px; padding: 1px 5px; }
+.pin-to { font-size: 11px; font-weight: 700; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
+.pin-text { white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.35; }
+.pin-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; opacity: .75; }
+.pin-heart { background: none; border: 0; padding: 2px 0 2px 6px; font-size: 13px; color: inherit; }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line); }
+.swatch.on { border: 3px solid var(--accent); }
+.ev.bday { box-shadow: none; }
+.ev.bday.soon { box-shadow: inset 4px 0 0 var(--accent); }
+.ev.bday.now { background: color-mix(in srgb, var(--accent) 16%, var(--card)); box-shadow: inset 4px 0 0 var(--accent); }
+.bday-date { flex: none; width: 46px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; color: var(--accent); }
+.bday-date strong { font-size: 20px; } .bday-date span { font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.gift-pill { flex: none; font-size: 12px; font-weight: 700; background: var(--bg); border-radius: 999px; padding: 3px 8px; }
+.gift-pill.ok { background: color-mix(in srgb, #2f9e44 18%, var(--card)); }
+.gift { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.gift:last-child { border-bottom: 0; }
+.gift.given .gift-text { text-decoration: line-through; color: var(--muted); }
+.gift-status { flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 18px; }
+.gift-main { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; background: none; border: 0; padding: 0; }
+.gift-text { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.gift-card .gift-head { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0 0 4px; }
+.ev-edit textarea + label, .ev-edit .swatches { margin-top: 4px; }
+.modules { overflow-x: auto; scrollbar-width: none; } .modules::-webkit-scrollbar { display: none; }
+/* ---------- Valentin-Bereich ---------- */
+.kid-hero { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); text-align: left; border: 0; flex-wrap: wrap; }
+.kid-hero > .card-head, .kid-hero > p, .kid-hero > label, .kid-hero > .row { flex-basis: 100%; }
+.kid-avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; background: color-mix(in srgb, var(--accent) 18%, var(--card)); flex: none; }
+.kid-hero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kid-age { font-size: 20px; font-weight: 800; }
+.kid-import { border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.kid-list { padding: 0 16px; }
+.kid-row, .kgift { display: flex; width: 100%; align-items: center; gap: 10px; text-align: left; background: var(--card); border: 0; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; }
+.kid-ico { font-size: 20px; flex: none; }
+.kid-ev { color: var(--accent); font-weight: 600; }
+.pill { flex: none; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 8px; background: var(--done); color: var(--muted); white-space: nowrap; }
+.pill.ok { background: color-mix(in srgb, #2f9e44 16%, var(--card)); color: #2f9e44; }
+.pill.due { background: var(--accent); color: #fff; }
+.pill.late { background: #e03131; color: #fff; }
+.pill.soon { background: color-mix(in srgb, var(--accent) 18%, var(--card)); color: var(--accent); }
+.chip.dose { font-size: 13px; padding: 6px 10px; }
+.chip.dose.ok { border-color: #2f9e44; color: #2f9e44; }
+.chip.dose.due { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip.dose.late { background: #e03131; border-color: #e03131; color: #fff; }
+.chip.dose.soon { border-color: var(--accent); color: var(--accent); }
+.kid-doses { padding-top: 8px !important; }
+.kid-foot { margin: 6px 0 24px; }
+.kid-quick { margin-top: 6px; flex-wrap: wrap; }
+.kid-quick .chip { font-size: 13px; padding: 6px 10px; }
+.kid-contact { display: flex; flex-direction: column; align-items: flex-start; background: none; border: 0; padding: 0; text-align: left; flex: 1; min-width: 0; }
+button.card-row.kid-contact { flex-direction: row; align-items: center; width: 100%; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.kid-notes { display: block; width: calc(100% - 32px); text-align: left; border: 0; }
+.kid-pre { white-space: pre-wrap; }
+.kid-evbtn { display: block; width: 100%; margin-top: 4px; color: var(--accent); }
+.kid-meas input { min-width: 0; }
+.kid-size { display: flex !important; align-items: center; gap: 10px; margin: 0 !important; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--text) !important; font-size: 15px !important; }
+.kid-size:last-child { border-bottom: 0; }
+.kid-size-name { flex: 1; display: flex; flex-direction: column; font-weight: 600; }
+.kid-size input { flex: none; width: 120px; text-align: right; padding: 8px 10px; }
+.kid-meas-vals { font-weight: 600; font-variant-numeric: tabular-nums; }
+.kid-warn { margin: 0 16px 10px; }
+.chip-sub { opacity: .75; font-size: 12px; }
+.kgift.got .ev-title { color: var(--muted); }
+.kgift-check { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--accent); background: none; color: #fff; font-weight: 800; padding: 0; }
+.kgift.got .kgift-check { background: var(--accent); }
+.kgift-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: none; border: 0; text-align: left; padding: 0; }
 
 /* ---------- Rezepte, Kochmodus, Meal Prep, Wochenplan ---------- */
 textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; resize: vertical; }

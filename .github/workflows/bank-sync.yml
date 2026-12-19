@@ -1,0 +1,23 @@
+name: Bankumsätze abrufen
+# Holt täglich neue Umsätze der verbundenen Konten ins Haushaltsbuch.
+# Tut nichts, solange die Secrets FINANCE_ID, FIREBASE_SERVICE_ACCOUNT, EB_APP_ID, EB_PRIVATE_KEY fehlen.
+on:
+  schedule:
+    - cron: '30 5 * * *'   # täglich ca. 6:30 / 7:30 Uhr deutscher Zeit
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/bank-sync.mjs
+        env:
+          FINANCE_ID: ${{ secrets.FINANCE_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          EB_APP_ID: ${{ secrets.EB_APP_ID }}
+          EB_PRIVATE_KEY: ${{ secrets.EB_PRIVATE_KEY }}
