@@ -121,3 +121,49 @@ h3.sec { margin: 18px 16px 8px; font-size: 17px; }
 .step-btn { width: 64px; height: 56px; border-radius: 14px; border: 0; background: var(--accent); color: #fff; font-size: 30px; font-weight: 700; }
 .qty-input { flex: 1; text-align: center; font-size: 26px !important; font-weight: 800; height: 56px; }
 .chips.flush { padding: 0 0 4px; }
+
+/* ---------- Modul-Umschalter ---------- */
+.top { flex-wrap: wrap; }
+.modules { order: -1; flex-basis: 100%; display: flex; gap: 4px; background: var(--card); border-radius: 12px; padding: 3px; margin-bottom: 6px; }
+.mod { flex: 1; border: 0; background: none; border-radius: 9px; padding: 6px 4px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; text-decoration: none; white-space: nowrap; }
+.mod.active { background: var(--accent); color: #fff; }
+
+/* ---------- Familienkalender ---------- */
+.center { text-align: center; }
+.cal-hint { margin: -4px 20px 8px; min-height: 0; }
+.chip.person.on { background: var(--pc); border-color: var(--pc); color: #fff; }
+.chip.person.on .dot { background: #fff !important; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.agenda { padding: 0 16px; }
+.day-head { margin: 16px 0 6px; font-weight: 700; font-size: 14px; color: var(--muted); scroll-margin-top: 140px; }
+.day-head.today { color: var(--accent); }
+.ev { display: flex; width: 100%; align-items: center; gap: 10px; text-align: left; background: var(--card); border: 0; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+  box-shadow: inset 4px 0 0 var(--ec); }
+.ev-time { flex: none; width: 74px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ev-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ev-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.ev-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-who { flex: none; display: flex; gap: 2px; }
+.av { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.av.fam { background: none; font-size: 16px; }
+.month-head { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 4px; font-size: 17px; }
+.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 0 8px; }
+.wd { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 2px 0; }
+.mday { display: flex; flex-direction: column; align-items: stretch; gap: 1px; min-height: 64px; background: var(--card); border: 0; border-radius: 8px; padding: 3px 2px; overflow: hidden; }
+.mday.other { opacity: .45; }
+.mday.today .mnum { background: var(--accent); color: #fff; }
+.mday.sel { outline: 2px solid var(--accent); }
+.mnum { align-self: center; font-size: 12px; font-weight: 700; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; }
+.mevs { display: flex; flex-direction: column; gap: 1px; }
+.mev { font-size: 9.5px; line-height: 1.25; background: var(--ec); color: #fff; border-radius: 4px; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.mmore { font-size: 9.5px; color: var(--muted); }
+.fab { position: fixed; right: 18px; bottom: calc(80px + var(--safe-b)); z-index: 7; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 30px;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+.cal-sync { margin: 18px 16px 70px; }
+.ev-edit > input, .ev-edit > textarea { margin-top: 8px; }
+.ev-edit textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; resize: vertical; }
+.ev-edit .grow { flex: 1; margin: 6px 0; }
+.ev-edit .grow input + input { margin-top: 6px; }
+.ev-edit .switch { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px; }
+.ev-edit .switch input { width: auto; }
+.note { background: color-mix(in srgb, var(--accent) 12%, var(--card)); border-radius: 10px; padding: 8px 10px; }

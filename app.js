@@ -1,5 +1,15 @@
 import { CATEGORIES, LISTS, CATALOG, defaultSuggestions, norm, guessCategory, emojiFor, catalogEntry } from './catalog.js';
 import { createStore, newId, householdId, setHouseholdId } from './store.js';
+import { renderCalendar, calendarTabs } from './calendar.js';
+
+// Bereiche der Familien-App. Einträge mit href öffnen eine eigene Seite.
+const MODULES = [
+  { id: 'einkauf', icon: '🛒', name: 'Einkauf' },
+  { id: 'kalender', icon: '📅', name: 'Kalender' },
+  { id: 'haushalt', icon: '💶', name: 'Haushalt', href: 'haushalt.html' },
+];
+let mod = localStorage.getItem('ekl-module') || 'einkauf';
+if (!MODULES.some(m => m.id === mod && !m.href)) mod = 'einkauf';
 
 // ---------- Helfer ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -20,7 +30,7 @@ const euro = (n) => n == null ? '' : n.toLocaleString('de-DE', { style: 'currenc
 const fmtDate = (s) => { try { return new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); } catch { return ''; } };
 
 // ---------- Zustand ----------
-let store; let S = { items: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
+let store; let S = { items: {}, events: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
 let tab = localStorage.getItem('ekl-tab') || 'discounter';
 let query = ''; let inputFocused = false; let showDone = false;
 let offers = null; let offerFilter = 'alle'; let offerSearch = '';
@@ -163,8 +173,23 @@ const seenOffers = () => new Set(JSON.parse(localStorage.getItem('ekl-seen-offer
 function newOfferCount() { const seen = seenOffers(); return matchedOffers().filter(o => !seen.has(String(o.id))).length; }
 
 // ---------- Rendering ----------
+function renderModules() {
+  const nav = $('#modules'); nav.replaceChildren();
+  for (const m of MODULES) {
+    nav.append(m.href
+      ? h('a', { class: 'mod', href: m.href }, m.icon, ' ', m.name)
+      : h('button', { class: 'mod' + (mod === m.id ? ' active' : ''), onclick: () => { if (mod === m.id) return; mod = m.id; localStorage.setItem('ekl-module', mod); render(); window.scrollTo(0, 0); } }, m.icon, ' ', m.name));
+  }
+  $('#btnCards').classList.toggle('hidden', mod !== 'einkauf');
+}
+
 function renderTabs() {
   const nav = $('#tabbar'); nav.replaceChildren();
+  if (mod === 'kalender') {
+    for (const t of calendarTabs(calCtx())) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
+      h('span', { class: 'tab-icon' }, t.icon), h('span', { class: 'tab-label' }, t.name)));
+    return;
+  }
   const tabs = [...Object.entries(LISTS).map(([id, l]) => ({ id, icon: l.icon, name: l.name, badge: itemsOf(id).filter(i => !i.done).length })),
     { id: 'angebote', icon: '🏷️', name: 'Angebote', badge: newOfferCount(), hot: true }];
   for (const t of tabs) {
@@ -365,9 +390,12 @@ function renderOffers() {
 function render() {
   const sub = $('#subtitle');
   sub.textContent = store?.mode === 'cloud' ? `☁️ gemeinsam · ${store.status}` : '📱 nur dieses Gerät';
-  if (tab === 'angebote') renderOffers(); else renderList(LISTS[tab] ? tab : 'discounter');
+  renderModules();
+  if (mod === 'kalender') renderCalendar(calCtx());
+  else if (tab === 'angebote') renderOffers(); else renderList(LISTS[tab] ? tab : 'discounter');
   renderTabs();
 }
+const calCtx = () => ({ h, $, S, store: store || { putEvent() { toast('Einen Moment, lädt noch…'); }, deleteEvent() {} }, toast, openSheet, closeSheet, me, newId, render });
 
 // ---------- Sheet / Einstellungen ----------
 function openSheet(content) { $('#sheetBody').replaceChildren(content); $('#sheet').classList.remove('hidden'); }
@@ -430,7 +458,8 @@ $('#btnSettings').addEventListener('click', openSettings);
     S = st;
     // Eingabefeld nicht unter den Fingern neu aufbauen
     const active = document.activeElement;
-    if (active && active.id === 'addInput' && tab !== 'angebote') { renderTabs(); rerenderItemsOnly(); }
+    if (active && active.id === 'addInput' && tab !== 'angebote' && mod === 'einkauf') { renderTabs(); rerenderItemsOnly(); }
+    else if (active?.hasAttribute?.('data-keep')) { renderTabs(); }
     else if (!$('#sheet').classList.contains('hidden') && active?.closest?.('#sheet') && /INPUT|SELECT/.test(active.tagName)) { renderTabs(); }
     else render();
   });
