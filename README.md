@@ -25,6 +25,16 @@ Eigener Bereich (👦 im Umschalter oben) mit vier Reitern:
 - **Ideen:** Geschenkideen nach Anlass (Geburtstag, Weihnachten, Ostern) mit Countdown, Status Idee → gekauft → verschenkt und „Wunschliste teilen“.
 
 Daten liegen in Firestore unter `households/{hid}/valentin`, Termine ganz normal in `households/{hid}/events` (mit Valentin als Person). **Nach dem Einspielen die Regeln aus `firestore.rules` in Firebase neu veröffentlichen.**
+## Verträge & Fristen (`vertraege.html`, 📑 oben in der Einkaufsliste)
+
+- **Verträge:** Versicherungen, Strom/Gas, Handy/Internet, Abos, Mitgliedschaften … mit Betrag, Zahlungsintervall, Konto, Laufzeit und Kündigungsfrist. Vorlagen mit typischen Fristen.
+- **Kündigungsfrist automatisch berechnet:** aus Vertragsbeginn + Mindestlaufzeit (oder aktuellem Laufzeitende), Verlängerung und Frist. „👍 Behalten“ schiebt die Erinnerung auf die nächste Laufzeit, „✂️ Gekündigt“ merkt das Vertragsende.
+- **Fristen:** TÜV, Ausweise, Steuererklärung, Zahnarzt … einmalig oder wiederkehrend; „Erledigt“ setzt die nächste Fälligkeit.
+- **Anstehend:** was jetzt zu tun ist (je nach Vorlauf), Zahl am App-Symbol, Export aller Fristen als Kalenderdatei (.ics) mit Erinnerungen.
+- **Fixkosten:** pro Monat/Jahr, nach Bereich, Konto und Person, Preiserhöhungen werden mitgeschrieben.
+- **Kündigungsschreiben:** Vorlage mit Vertragsnummer und Termin, kopieren oder als E-Mail.
+- Daten liegen unter `households/{Haushalts-Code}/contracts` (gleicher Code wie die Einkaufsliste). Nach dem Update die Regeln aus `firestore.rules` neu veröffentlichen.
+- Tests der Fristberechnung: `node vertraege/logic.test.mjs`
 
 ## Einrichtung
 
@@ -50,6 +60,7 @@ Daten liegen in Firestore unter `households/{hid}/valentin`, Termine ganz normal
 | `calendar.js`, `calendar-core.js` | Familienkalender (Oberfläche, Wiederholungen, Schnelleingabe) |
 | `scripts/calendar-sync/`, `.github/workflows/calendar-sync.yml` | Google-Kalender-Sync (GitHub Action) |
 | `valentin.js`, `valentin-core.js` | Valentin-Bereich (Oberfläche bzw. Vorsorge-Fahrplan) |
+| `vertraege.html`, `vertraege/` | Verträge & Fristen (Logik in `logic.js`) |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |
 
 ## Familie: Pinnwand, Geburtstage, Geschenke
