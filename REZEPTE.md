@@ -9,6 +9,14 @@ Neuer Bereich **🍳 Rezepte** (oben im Umschalter) mit drei Reitern:
 - **🛒 Einkaufen:** Alle Zutaten der Woche zusammengerechnet und auf die gewählte Liste. Was schon auf der Liste steht oder zum Vorrat gehört (Salz, Öl, Gewürze …), ist nicht vorausgewählt. Lange drücken = „haben wir immer da“.
 - **✨ KI-Wochenplan:** plant die gewählten Tage nach euren Vorlieben (viel tierisches Eiweiß, wenig Hülsenfrüchte, schnell & einfach), mischt Lieblingsrezepte mit neuen Ideen, plant Meal Prep und verbraucht angebrochene Zutaten in anderen Gerichten. Neue Rezepte landen als „✨ Vorschlag“ in der Sammlung. Die Vorlieben sind unter ⚙️ KI & Vorlieben änderbar.
 
+## 🍲 Kenwood Cooking Chef XL (Sally's Edition)
+
+- Rezepte können als „mit Cooking Chef“ markiert sein. Jeder Schritt zeigt dann die Maschinen-Einstellung (z. B. „Koch-Rührelement · Rührstufe 1 · 120 °C · 5 Min.“), im Kochmodus groß als schwarze Karte mit passendem Timer.
+- **Startsammlung:** 8 eiweißreiche, Meal-Prep-taugliche Rezepte (Chili, Boeuf Stroganoff, Szegediner Gulasch, Hähnchen-Kokos-Curry, Bolognese, Ragù, Stifado, Thai-Curry), nach Rezepten aus der Kenwood-Rezeptwelt mit Quellenlink. Laden über den Knopf in der leeren Rezeptliste oder unter ⚙️ KI & Vorlieben.
+- **Umschreiben:** In jedem normalen Rezept „🍲 Für die Cooking Chef umschreiben“ erzeugt eine Variante mit Maschinen-Schritten (KI).
+- KI-Wochenplan und neue Ideen planen Gerichte für die Maschine mit ein (abschaltbar unter ⚙️ KI & Vorlieben).
+- Im Editor steht die Einstellung als eigene Zeile mit ⚙️ vor dem Schritttext.
+
 ## Import
 
 | Quelle | Wie | Braucht den Rezept-Dienst |
@@ -40,6 +48,7 @@ Außerdem in Firebase die Regeln aus `firestore.rules` neu veröffentlichen (neu
 |---|---|
 | `recipes.js` | Oberfläche: Liste, Detail, Editor, Import, Kochmodus mit Timern, Meal Prep, Wochenplan, KI |
 | `recipes-core.js` | Logik ohne Oberfläche: Zutaten zerlegen/skalieren, Timer erkennen, Text- und schema.org-Import, Einkauf zusammenrechnen (Tests: `node tests/recipes-core.test.mjs`) |
+| `cookingchef-start.js` | Startsammlung Cooking-Chef-Rezepte |
 | `notion-import.js` | ZIP-/Markdown-/HTML-Export von Notion lesen |
 | `worker/` | Cloudflare Worker: `/import` (Link, Text, Bilder) und `/plan` (Wochenplan, Ideen) mit Claude (`claude-opus-5-5`, strukturierte Ausgabe) |
 | `.github/workflows/recipe-worker.yml` | testet und veröffentlicht den Worker |

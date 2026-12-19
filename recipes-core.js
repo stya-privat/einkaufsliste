@@ -144,7 +144,8 @@ export function normalizeRecipe(r = {}) {
       return o;
     }).filter(i => i.name);
   const steps = (r.steps || []).map(s => typeof s === 'string' ? { text: s } : s)
-    .map(s => ({ text: String(s.text || '').trim(), ...(s.timerMinutes ? { timer: Math.round(s.timerMinutes * 60) } : s.timer ? { timer: s.timer } : {}) }))
+    .map(s => ({ text: String(s.text || '').trim(), ...(s.timerMinutes ? { timer: Math.round(s.timerMinutes * 60) } : s.timer ? { timer: s.timer } : {}),
+      ...(s.machine && String(s.machine).trim() ? { machine: String(s.machine).trim() } : {}) }))
     .filter(s => s.text);
   return {
     title: String(r.title || '').trim() || 'Neues Rezept',
@@ -155,6 +156,7 @@ export function normalizeRecipe(r = {}) {
     mealPrep: !!r.mealPrep,
     keepsDays: r.keepsDays || null,
     freezable: !!r.freezable,
+    device: r.device || '', // z. B. 'cookingchef' = Kenwood Cooking Chef XL
     protein: r.protein ? Math.round(r.protein) : null, // g Eiweiß pro Portion (geschätzt)
     source: r.source || '',
     image: r.image || '',
@@ -360,4 +362,16 @@ export function ingredientsInStep(text, ingredients) {
     const textWords = t.split(/[^a-zäöüß]+/).filter(w => w.length >= 5);
     return t.includes(k) || words.some(w => t.includes(stem(w)) || textWords.some(x => w.startsWith(stem(x))));
   });
+}
+
+// ---------- Küchenmaschine ----------
+export const DEVICES = { cookingchef: { name: 'Kenwood Cooking Chef XL', short: 'Cooking Chef', icon: '🍲' } };
+
+// Schritte im Editor: Maschineneinstellung als eigene Zeile "⚙️ …" im Absatz
+export const stepToText = (s) => (s.machine ? `⚙️ ${s.machine}\n` : '') + s.text;
+export function textToStep(par) {
+  const lines = par.split('\n').map(l => l.trim()).filter(Boolean);
+  const m = lines.filter(l => /^(⚙️|⚙)\s*/.test(l)).map(l => l.replace(/^(⚙️|⚙)\s*/, ''));
+  const text = lines.filter(l => !/^(⚙️|⚙)\s*/.test(l)).join(' ');
+  return { text, ...(m.length ? { machine: m.join(' · ') } : {}) };
 }

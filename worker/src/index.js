@@ -23,6 +23,7 @@ const Ingredient = z.object({
 const Step = z.object({
   text: z.string().describe('Ein Arbeitsschritt, 1 bis 3 Sätze, mit Mengen wo hilfreich'),
   timerMinutes: z.number().nullable().describe('Wartezeit dieses Schritts in Minuten (Backen, Köcheln, Ruhen), sonst null'),
+  machine: z.string().describe('Einstellung der Küchenmaschine für diesen Schritt, z. B. "Koch-Rührelement · Intervall 1 · 100 °C · 15 Min.", sonst leer'),
 });
 const Recipe = z.object({
   isRecipe: z.boolean().describe('false, wenn im Material kein Rezept erkennbar ist'),
@@ -35,6 +36,7 @@ const Recipe = z.object({
   mealPrep: z.boolean().describe('gut zum Vorkochen für mehrere Tage geeignet'),
   keepsDays: z.number().int().nullable().describe('Haltbarkeit im Kühlschrank in Tagen, wenn vorgekocht'),
   freezable: z.boolean(),
+  device: z.enum(['', 'cookingchef']).describe('"cookingchef", wenn das Rezept mit der Kenwood Cooking Chef zubereitet wird, sonst leer'),
   ingredients: z.array(Ingredient),
   steps: z.array(Step),
   notes: z.string().describe('Tipps oder Varianten aus dem Original, sonst leer'),
@@ -111,15 +113,20 @@ const IMPORT_SYSTEM = `Du wandelst Rezept-Material (Webseite, Social-Media-Besch
 - Setze timerMinutes, wenn ein Schritt eine Wartezeit hat (Backen, Köcheln, Ruhen, Marinieren bis 3 Stunden).
 - Fehlen Angaben (z. B. Mengen in einem Reel), ergänze plausible Werte und erwähne das kurz in notes.
 - Schätze protein (g pro Portion) realistisch anhand der Zutaten.
+- Enthält das Original Einstellungen für eine Küchenmaschine (Kenwood Cooking Chef), übernimm sie pro Schritt in machine und setze device. Sonst bleibt machine leer, außer du sollst das Rezept ausdrücklich für die Maschine umschreiben.
 - Ist überhaupt kein Rezept erkennbar, setze isRecipe auf false.`;
 
-async function claudeRecipe(env, content) {
+const COOKING_CHEF = `Die Familie besitzt eine Kenwood Cooking Chef XL (Sally's Edition): Küchenmaschine mit Induktion (ca. 20–180 °C) in der 6,7-l-Schüssel, Rührstufen 1–4 (Koch-Rühren), Geschwindigkeitsstufen Min bis Max, Timer, Waage. Rührelemente: Koch-Rührelement (mit Rühr-Clip), Flexi-Rührelement, K-Haken, Ballon-Schneebesen, Knethaken; dazu Hitzeschild, Spritzschutz, Dampfgareinsatz, Mixaufsatz, Food Processor.
+So sehen bewährte Kenwood-Rezepte aus: "Koch-Rührelement mit Rühr-Clip einsetzen, Hitzeschild aufsetzen", Öl 1 Min. bei 120 °C, Rührstufe 1 erhitzen; Zwiebeln 5 Min. 120 °C, Rührstufe 1; Hack 7 Min. 120 °C, Rührstufe 3; Schmoren mit Spritzschutz bei 98–105 °C, Rührstufe 1–3; scharf anbraten bis 140–180 °C; lange Schmorgerichte auch "Rühren aus".
+Wenn ein Gericht von der Maschine profitiert (Soßen, Currys, Eintöpfe, Gulasch, Geschnetzeltes, Hackgerichte, Risotto, Pulled Meat, Teige, Quarkspeisen, Dampfgaren), schreibe die Schritte für die Maschine und gib pro Schritt in machine knapp "Element · Rührstufe · Temperatur · Zeit" an (z. B. "Koch-Rührelement · Rührstufe 1 · 120 °C · 5 Min."). Setze device auf "cookingchef" und timerMinutes auf die Laufzeit. Schritte ohne Maschine (Ofen, Pfanne) bleiben ohne machine. Nenne nur Einstellungen, die zur Maschine passen.`;
+
+async function claudeRecipe(env, content, { device = false } = {}) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined });
   const res = await client.beta.messages.parse({
     model: MODEL, max_tokens: 16000,
     betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     output_config: { effort: 'low', format: betaZodOutputFormat(Recipe) },
-    system: IMPORT_SYSTEM,
+    system: IMPORT_SYSTEM + (device ? '\n\n' + COOKING_CHEF : ''),
     messages: [{ role: 'user', content }],
   });
   if (res.stop_reason === 'refusal') throw new Error('Die KI hat die Anfrage abgelehnt.');
@@ -154,7 +161,11 @@ async function handleImport(env, body) {
     content.push({ type: 'text', text: body.text ? `Zusätzlicher Hinweis: ${body.text}` : 'Lies das Rezept aus diesen Bildern (mehrere Bilder gehören zu einem Rezept).' });
     return claudeRecipe(env, content);
   }
-  if (body.text) return { ...(await claudeRecipe(env, [{ type: 'text', text: String(body.text).slice(0, 60000) }])), source: body.source || '' };
+  if (body.adapt === 'cookingchef' && body.text) {
+    const r = await claudeRecipe(env, [{ type: 'text', text: `Schreibe dieses Rezept für die Kenwood Cooking Chef XL um. Gleiche Zutaten und Mengen, Schritte mit Maschineneinstellungen, device = "cookingchef". Titel unverändert lassen.\n\n${String(body.text).slice(0, 60000)}` }], { device: true });
+    return { ...r, device: 'cookingchef', source: body.source || '' };
+  }
+  if (body.text) return { ...(await claudeRecipe(env, [{ type: 'text', text: String(body.text).slice(0, 60000) }], { device: !!body.device })), source: body.source || '' };
   throw new Error('Nichts zum Importieren');
 }
 
@@ -186,7 +197,7 @@ async function handlePlan(env, body) {
     model: MODEL, max_tokens: 32000,
     betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
     output_config: { effort: 'medium', format: betaZodOutputFormat(Plan) },
-    system: PLAN_SYSTEM,
+    system: PLAN_SYSTEM + (body.device === 'cookingchef' ? '\n\n' + COOKING_CHEF + '\nPlane einige neue Rezepte bewusst für die Cooking Chef, besonders Meal-Prep-Gerichte.' : ''),
     messages: [{ role: 'user', content: prompt }],
   });
   const res = await stream.finalMessage();

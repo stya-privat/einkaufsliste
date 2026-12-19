@@ -70,4 +70,8 @@ assert.deepEqual(C.toListItem({ name: 'Hack', qty: 1, unit: 'kg' }), { name: 'Ha
 assert.equal(C.weekStart('2026-12-19'), '2026-12-14'); assert.equal(C.isoWeek('2026-12-19'), 51);
 assert.equal(C.ingredientsInStep('Die Zwiebeln würfeln', [t('2 Zwiebeln'), t('200 g Mehl')]).length, 1);
 assert.equal(C.ingredientsInStep('Hähnchen scharf anbraten', [C.parseIngredient('800 g Hähnchenbrust'), C.parseIngredient('1 Gurke')]).length, 1);
+assert.deepEqual(C.textToStep('⚙️ Koch-Rührelement · Stufe 2 · 100 °C · 10 Min.\nZwiebeln andünsten.'), { text: 'Zwiebeln andünsten.', machine: 'Koch-Rührelement · Stufe 2 · 100 °C · 10 Min.' });
+assert.equal(C.stepToText({ text: 'X', machine: 'K-Haken' }), '⚙️ K-Haken\nX');
+assert.equal(C.normalizeRecipe({ steps: [{ text: 'a', machine: ' Stufe 1 ' }], device: 'cookingchef' }).steps[0].machine, 'Stufe 1');
+
 console.log('recipes-core: alle Tests ok');

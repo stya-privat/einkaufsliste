@@ -2,6 +2,7 @@
 import {
   parseIngredient, normalizeRecipe, scaleIng, fmtIng, ingLine, findTimers, fmtDuration, fmtMinutes, parseRecipeText,
   ymd, parseYmd, addDays, weekStart, isoWeek, aggregateIngredients, toListItem, ingredientsInStep, ingKey, DEFAULT_PANTRY,
+  DEVICES, stepToText, textToStep,
 } from './recipes-core.js';
 
 const ACCENT = '#d9480f';
@@ -23,6 +24,8 @@ const plannedMeals = (S) => Object.values(S.meals || {}).filter(m => m.kind !== 
 const stockOf = (S) => Object.values(S.meals || {}).filter(m => m.kind === 'stock' && m.portions > 0);
 const service = (S) => S.meta?.recipeService || {};
 const prefs = (S) => S.meta?.foodPrefs ?? DEFAULT_PREFS;
+const hasCC = (S) => S.meta?.kitchen?.cookingChef !== false; // Kenwood Cooking Chef XL vorhanden (Standard: ja)
+const isCC = (r) => r.device === 'cookingchef';
 
 export function recipeEmoji(r) {
   const t = `${r.title} ${(r.tags || []).join(' ')} ${(r.ingredients || []).slice(0, 5).map(i => i.name).join(' ')}`.toLowerCase();
@@ -67,13 +70,14 @@ function renderList(ctx, root) {
   const tagCount = {};
   all.forEach(r => (r.tags || []).forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
   const topTags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t);
-  const FILTERS = [['alle', 'Alle'], ['fav', '⭐ Favoriten'], ['mealprep', '🥡 Meal Prep'], ['protein', '💪 30 g+ Eiweiß'], ['schnell', '⚡ bis 30 Min.'], ['neu', '✨ Vorschläge'], ...topTags.map(t => ['#' + t, t])];
+  const FILTERS = [['alle', 'Alle'], ['fav', '⭐ Favoriten'], ['mealprep', '🥡 Meal Prep'], ['protein', '💪 30 g+ Eiweiß'], ['schnell', '⚡ bis 30 Min.'], ['cc', '🍲 Cooking Chef'], ['neu', '✨ Vorschläge'], ...topTags.map(t => ['#' + t, t])];
   const match = (r) => {
     if (filter === 'fav' && !r.fav) return false;
     if (filter === 'mealprep' && !r.mealPrep) return false;
     if (filter === 'protein' && !(r.protein >= 30)) return false;
     if (filter === 'schnell' && !(r.totalMinutes && r.totalMinutes <= 30)) return false;
     if (filter === 'neu' && !r.suggested) return false;
+    if (filter === 'cc' && !isCC(r)) return false;
     if (filter.startsWith('#') && !(r.tags || []).includes(filter.slice(1))) return false;
     const q = search.trim().toLowerCase();
     return !q || r.title.toLowerCase().includes(q) || (r.ingredients || []).some(i => i.name.toLowerCase().includes(q)) || (r.tags || []).some(t => t.toLowerCase().includes(q));
@@ -91,6 +95,7 @@ function renderList(ctx, root) {
     root.append(h('div', { class: 'empty' }, h('div', { class: 'empty-icon' }, '📖'), h('div', {}, 'Noch keine Rezepte.'),
       h('div', { class: 'muted small' }, 'Importiere eure Lieblingsrezepte von Chefkoch, Instagram, Notion oder per Foto.')));
     root.append(importButtons(ctx));
+    if (hasCC(S)) root.append(h('div', { class: 'pad' }, h('button', { class: 'btn wide', onclick: () => addCCStarter(ctx) }, '🍲 Cooking-Chef-Startsammlung hinzufügen (8 Rezepte)')));
   }
   root.append(grid); fill();
   if (all.length) root.append(h('div', { class: 'row pad rz-actions' },
@@ -109,6 +114,7 @@ function recipeCard(ctx, r) {
         r.totalMinutes ? h('span', {}, `⏱ ${fmtMinutes(r.totalMinutes)}`) : null,
         r.protein ? h('span', {}, `💪 ${r.protein} g`) : null,
         r.mealPrep ? h('span', {}, '🥡') : null,
+        isCC(r) ? h('span', {}, '🍲') : null,
         r.suggested ? h('span', { class: 'rz-new' }, 'neu') : null)));
 }
 
@@ -145,6 +151,7 @@ function renderDetail(ctx, root, r) {
       r.protein ? h('span', { class: 'chip static' }, `💪 ${r.protein} g Eiweiß/Portion`) : null,
       r.mealPrep ? h('span', { class: 'chip static' }, `🥡 Meal Prep${r.keepsDays ? ` · ${r.keepsDays} Tage haltbar` : ''}`) : null,
       r.freezable ? h('span', { class: 'chip static' }, '❄️ einfrierbar') : null,
+      isCC(r) ? h('span', { class: 'chip static' }, '🍲 Cooking Chef') : null,
       ...(r.tags || []).map(t => h('span', { class: 'chip static muted' }, t)))));
   if (r.suggested) root.append(h('div', { class: 'note pad-box small' }, '✨ KI-Vorschlag. Wenn es euch geschmeckt hat, behaltet es mit „Behalten“, sonst löschen.',
     h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => ctx.store.putRecipe({ id: r.id, suggested: false }) }, 'Behalten'),
@@ -160,8 +167,9 @@ function renderDetail(ctx, root, r) {
     ingBox);
   root.append(h('h3', { class: 'sec' }, 'Zubereitung'));
   const ol = h('ol', { class: 'rz-steps' });
-  (r.steps || []).forEach(s => ol.append(h('li', {}, s.text)));
+  (r.steps || []).forEach(s => ol.append(h('li', {}, s.machine ? h('div', { class: 'rz-machine' }, '⚙️ ' + s.machine) : null, s.text)));
   root.append(ol);
+  if (!isCC(r) && hasCC(ctx.S)) root.append(h('div', { class: 'pad' }, h('button', { class: 'btn wide', onclick: () => adaptForCC(ctx, r) }, '🍲 Für die Cooking Chef umschreiben')));
   if (r.notes) root.append(h('h3', { class: 'sec' }, 'Notizen'), h('p', { class: 'pad rz-notes' }, r.notes));
   if (r.source) root.append(h('p', { class: 'pad small' }, '🔗 ', h('a', { href: r.source, target: '_blank', rel: 'noopener' }, (() => { try { return new URL(r.source).hostname.replace(/^www\./, ''); } catch { return r.source; } })())));
   if (r.cooked) root.append(h('p', { class: 'pad small muted' }, `${r.cooked}× gekocht${r.lastCooked ? ', zuletzt ' + new Date(r.lastCooked).toLocaleDateString('de-DE') : ''}`));
@@ -179,7 +187,8 @@ function editRecipe(ctx, r0, { isNew = false, onSaved } = {}) {
   const protein = h('input', { type: 'number', inputmode: 'numeric', min: 0, value: r.protein || '', placeholder: 'g' });
   const tags = h('input', { type: 'text', value: (r.tags || []).join(', '), placeholder: 'z. B. Hähnchen, Schnell, Ofen' });
   const ings = ta((r.ingredients || []).map(i => (i.group ? `[${i.group}] ` : '') + ingLine(i)).join('\n'), 8, 'Eine Zutat pro Zeile, z. B. 500 g Hähnchenbrust');
-  const steps = ta((r.steps || []).map(s => s.text).join('\n\n'), 10, 'Schritte durch Leerzeile trennen');
+  const steps = ta((r.steps || []).map(stepToText).join('\n\n'), 10, 'Schritte durch Leerzeile trennen. Maschinen-Einstellung als eigene Zeile mit ⚙️ davor.');
+  const cc = h('input', { type: 'checkbox', checked: isCC(r) });
   const notes = ta(r.notes || '', 3, 'Tipps, Varianten …');
   const source = h('input', { type: 'url', value: r.source || '', placeholder: 'https://…' });
   const mp = h('input', { type: 'checkbox', checked: r.mealPrep });
@@ -195,12 +204,12 @@ function editRecipe(ctx, r0, { isNew = false, onSaved } = {}) {
   const save = async () => {
     const ingredients = ings.value.split('\n').map(l => { const g = l.match(/^\s*\[([^\]]+)\]\s*/); const i = parseIngredient(g ? l.slice(g[0].length) : l); if (i && g) i.group = g[1]; return i; }).filter(Boolean);
     const old = r0?.steps || [];
-    const stepList = steps.value.split(/\n\s*\n/).map(s => s.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean)
-      .map(text => ({ text, ...(old.find(o => o.text === text)?.timer ? { timer: old.find(o => o.text === text).timer } : {}) }));
+    const stepList = steps.value.split(/\n\s*\n/).map(p => textToStep(p.trim())).filter(st => st.text)
+      .map(st => ({ ...st, ...(old.find(o => o.text === st.text)?.timer ? { timer: old.find(o => o.text === st.text).timer } : {}) }));
     const data = normalizeRecipe({
       ...r, title: title.value, servings: +servings.value || 2, totalMinutes: +total.value || null, protein: +protein.value || null,
       tags: tags.value.split(',').map(s => s.trim()), ingredients, steps: stepList, notes: notes.value.trim(), source: source.value.trim(),
-      mealPrep: mp.checked, keepsDays: +keeps.value || null, freezable: frz.checked, image,
+      mealPrep: mp.checked, keepsDays: +keeps.value || null, freezable: frz.checked, image, device: cc.checked ? 'cookingchef' : '',
     });
     const id = r0?.id || ctx.newId();
     await ctx.store.putRecipe({ ...data, id, updatedAt: Date.now(), ...(r0?.id ? {} : { createdAt: Date.now(), by: ctx.me(), suggested: !!r0?.suggested }) });
@@ -215,7 +224,8 @@ function editRecipe(ctx, r0, { isNew = false, onSaved } = {}) {
     h('div', { class: 'rz-mp' },
       h('label', { class: 'switch' }, mp, '🥡 Meal Prep geeignet'),
       h('label', { class: 'grow' }, 'Haltbar im Kühlschrank', keeps),
-      h('label', { class: 'switch' }, frz, '❄️ einfrierbar')),
+      h('label', { class: 'switch' }, frz, '❄️ einfrierbar'),
+      h('label', { class: 'switch' }, cc, '🍲 mit Cooking Chef')),
     h('label', {}, 'Zutaten', ings),
     h('label', {}, 'Zubereitung', steps),
     h('label', {}, 'Notizen', notes),
@@ -262,11 +272,15 @@ function openServiceSettings(ctx) {
   const key = h('input', { type: 'text', value: sv.key || '', placeholder: 'App-Schlüssel', autocomplete: 'off' });
   const pref = h('textarea', { rows: 6 }); pref.value = prefs(S);
   const status = h('div', { class: 'small muted' });
+  const ccBox = h('input', { type: 'checkbox', checked: hasCC(S) });
   ctx.openSheet(h('div', { class: 'rz-edit' },
     h('div', { class: 'row space' }, h('h2', {}, 'KI & Vorlieben'), h('button', { class: 'icon-btn', onclick: ctx.closeSheet }, '✕')),
     h('h3', {}, '🍽️ Was ihr gerne esst'),
     h('p', { class: 'small muted' }, 'Danach richten sich Wochenplan und neue Rezeptideen. Eure gespeicherten Rezepte und wie oft ihr sie kocht, fließen automatisch mit ein.'),
     pref,
+    h('label', { class: 'switch' }, ccBox, '🍲 Wir haben eine Kenwood Cooking Chef XL (Sally’s Edition)'),
+    h('p', { class: 'small muted' }, 'Dann schlägt die KI auch Rezepte mit Maschinen-Einstellungen vor und kann vorhandene Rezepte umschreiben.'),
+    h('button', { class: 'btn sm', onclick: () => { ctx.closeSheet(); addCCStarter(ctx); } }, '🍲 Startsammlung mit bewährten Cooking-Chef-Rezepten laden'),
     h('h3', {}, '🤖 Rezept-Dienst'),
     h('p', { class: 'small muted' }, 'Wird für Links, Fotos, Instagram und KI-Vorschläge gebraucht. Gilt für alle Geräte im Haushalt.'),
     h('label', {}, 'Adresse', url), h('label', {}, 'App-Schlüssel', key), status,
@@ -279,6 +293,7 @@ function openServiceSettings(ctx) {
       h('button', { class: 'btn primary', onclick: async () => {
         await ctx.store.setMeta('recipeService', { url: url.value.trim(), key: key.value.trim() });
         await ctx.store.setMeta('foodPrefs', pref.value.trim());
+        await ctx.store.setMeta('kitchen', { cookingChef: ccBox.checked });
         ctx.closeSheet(); ctx.toast('Gespeichert');
       } }, 'Speichern'))));
 }
@@ -484,11 +499,12 @@ export function startCooking(ctx, r, n = r.servings) {
           h('span', { class: 'ci-box' }, '✓'), h('span', { class: 'rz-qty' }, fmtIng(ing)), h('span', {}, ing.name, ing.note ? h('span', { class: 'muted' }, ', ' + ing.note) : null)))));
     } else if (i <= steps.length) {
       const s = steps[i - 1];
-      const found = findTimers(s.text);
+      const found = [...findTimers(s.machine || ''), ...findTimers(s.text)].filter((t, k, a) => a.findIndex(x => x.seconds === t.seconds) === k);
       const tList = s.timer && !found.some(t => t.seconds === s.timer) ? [{ label: fmtMinutes(Math.round(s.timer / 60)), seconds: s.timer }, ...found] : found;
       const used = ingredientsInStep(s.text, ings);
       main = h('div', { class: 'cook-body' },
         h('div', { class: 'cook-label' }, `Schritt ${i}`),
+        s.machine ? h('div', { class: 'cook-machine' }, h('span', {}, '🍲'), s.machine) : null,
         h('div', { class: 'cook-text' }, s.text),
         used.length ? h('div', { class: 'cook-used' }, ...used.map(u => h('span', { class: 'chip static' }, [fmtIng(u), u.name].filter(Boolean).join(' ')))) : null,
         tList.length ? h('div', { class: 'cook-timers' }, ...tList.map(t => h('button', { class: 'btn primary', onclick: () => { startTimer(`${t.label} · Schritt ${i}`, t.seconds, r.title); ctx.toast('Timer läuft'); } },
@@ -749,6 +765,8 @@ function openAiPlan(ctx) {
   const shareOut = h('span', {}, `${newShare} % neue Rezepte`);
   share.addEventListener('input', () => { newShare = +share.value; shareOut.textContent = `${newShare} % neue Rezepte`; });
   const mp = h('input', { type: 'checkbox', checked: true }); mp.addEventListener('change', () => { mealPrep = mp.checked; });
+  let useCC = hasCC(S);
+  const ccIn = h('input', { type: 'checkbox', checked: useCC }); ccIn.addEventListener('change', () => { useCC = ccIn.checked; });
   const wish = h('input', { type: 'text', placeholder: 'Wunsch für diese Woche, z. B. „Mittwoch Grillen“, „Hähnchen muss weg“' });
   const status = h('div', { class: 'small rz-status' });
   const out = h('div', {});
@@ -761,7 +779,7 @@ function openAiPlan(ctx) {
         prefs: prefs(S), recipes: recipeSummary(S), newShare, mealPrep, wish: wish.value.trim(),
         days: [...sel].sort().map(x => ({ date: x, label: WD_LONG[parseYmd(x).getDay()], slots: [...slots].filter(s => !taken.has(x + s)) })).filter(x => x.slots.length),
         fixed: plannedMeals(S).filter(m => m.date >= addDays(week, -2) && m.date <= days[6]).map(m => ({ date: m.date, slot: m.slot, title: m.title })),
-        pantry: (S.meta?.pantry || DEFAULT_PANTRY),
+        pantry: (S.meta?.pantry || DEFAULT_PANTRY), device: useCC ? 'cookingchef' : '',
       });
       status.textContent = ''; showPlan(d.plan);
     } catch (e) {
@@ -813,6 +831,7 @@ function openAiPlan(ctx) {
     h('h3', {}, 'Welche Mahlzeiten?'), slotBox,
     h('label', {}, shareOut, share),
     h('label', { class: 'switch' }, mp, '🥡 Meal Prep einplanen (einmal kochen, mehrmals essen)'),
+    hasCC(S) ? h('label', { class: 'switch' }, ccIn, '🍲 Gerichte für die Cooking Chef einplanen') : null,
     wish,
     h('p', { class: 'small muted' }, 'Berücksichtigt eure Vorlieben (', h('button', { class: 'link', onclick: () => openServiceSettings(ctx) }, 'anpassen'), '), eure Rezepte und was schon geplant ist. Angebrochene Zutaten werden in anderen Gerichten aufgebraucht.'),
     h('button', { class: 'btn primary wide', onclick: go }, '✨ Plan erstellen'),
@@ -827,12 +846,12 @@ function openIdeas(ctx, wishPreset = '') {
   const go = async () => {
     status.className = 'small rz-status busy'; status.textContent = '🤖 Suche Ideen, die zu euch passen… (etwa 30–60 Sekunden)'; out.replaceChildren();
     try {
-      const d = await callService(ctx, '/plan', { prefs: prefs(S), recipes: recipeSummary(S), ideas: 4, wish: wish.value.trim() });
+      const d = await callService(ctx, '/plan', { prefs: prefs(S), recipes: recipeSummary(S), ideas: 4, wish: wish.value.trim(), device: hasCC(S) ? 'cookingchef' : '' });
       status.textContent = '';
       out.replaceChildren(...d.plan.newRecipes.map(r => {
         const card = h('div', { class: 'card' },
           h('div', { class: 'card-head' }, recipeEmoji(r), ' ', r.title),
-          h('div', { class: 'small muted' }, [r.totalMinutes ? `⏱ ${fmtMinutes(r.totalMinutes)}` : '', r.protein ? `💪 ${r.protein} g Eiweiß` : '', r.mealPrep ? '🥡 Meal Prep' : ''].filter(Boolean).join(' · ')),
+          h('div', { class: 'small muted' }, [r.totalMinutes ? `⏱ ${fmtMinutes(r.totalMinutes)}` : '', r.protein ? `💪 ${r.protein} g Eiweiß` : '', r.mealPrep ? '🥡 Meal Prep' : '', isCC(r) ? '🍲 Cooking Chef' : ''].filter(Boolean).join(' · ')),
           h('div', { class: 'small' }, r.ingredients.slice(0, 8).map(i => i.name).join(', ') + (r.ingredients.length > 8 ? ' …' : '')),
           h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: async (e) => {
             await ctx.store.putRecipe({ ...normalizeRecipe(r), id: ctx.newId(), suggested: true, createdAt: Date.now(), by: 'KI' });
@@ -848,5 +867,36 @@ function openIdeas(ctx, wishPreset = '') {
   ctx.openSheet(h('div', { class: 'rz-edit' },
     h('div', { class: 'row space' }, h('h2', {}, '✨ Neue Rezeptideen'), h('button', { class: 'icon-btn', onclick: ctx.closeSheet }, '✕')),
     h('p', { class: 'small muted' }, 'Vorschläge passend zu euren Vorlieben und Lieblingsrezepten. Gespeicherte Ideen findet ihr unter „✨ Vorschläge“.'),
+    hasCC(S) ? h('div', { class: 'chips flush' }, h('button', { class: 'chip', onclick: () => { wish.value = 'Rezepte speziell für die Kenwood Cooking Chef XL'; } }, '🍲 Für die Cooking Chef')) : null,
     wish, h('button', { class: 'btn primary wide', onclick: go }, 'Ideen holen'), status, out));
+}
+
+// Vorhandenes Rezept für die Kenwood Cooking Chef umschreiben (als eigene Variante)
+function adaptForCC(ctx, r) {
+  const { h } = ctx;
+  const status = h('div', { class: 'small rz-status busy' }, '🤖 Schreibe das Rezept für die Cooking Chef um… (etwa 20–40 Sekunden)');
+  ctx.openSheet(h('div', { class: 'rz-edit' },
+    h('div', { class: 'row space' }, h('h2', {}, '🍲 Cooking Chef'), h('button', { class: 'icon-btn', onclick: ctx.closeSheet }, '✕')), status));
+  const text = [`# ${r.title}`, `${r.servings} Portionen`, 'Zutaten:', ...(r.ingredients || []).map(i => '- ' + ingLine(i)), 'Zubereitung:', ...(r.steps || []).map((s, k) => `${k + 1}. ${s.text}`), r.notes ? 'Notizen: ' + r.notes : ''].join('\n');
+  callService(ctx, '/import', { text, adapt: 'cookingchef', source: r.source }).then(d => {
+    ctx.closeSheet();
+    editRecipe(ctx, { ...d.recipe, title: `${r.title} (Cooking Chef)`, image: r.image, tags: [...new Set([...(r.tags || []), 'Cooking Chef'])], mealPrep: r.mealPrep || d.recipe.mealPrep, protein: r.protein || d.recipe.protein }, { isNew: true });
+  }).catch(e => {
+    status.className = 'small rz-status err';
+    if (e.message === 'NOSERVICE') status.replaceChildren(serviceMissing(ctx)); else status.textContent = '⚠️ ' + e.message;
+  });
+}
+
+// Startsammlung bewährter Cooking-Chef-Rezepte (fehlende werden ergänzt)
+async function addCCStarter(ctx) {
+  const { COOKING_CHEF_START } = await import('./cookingchef-start.js');
+  const have = new Set(recipeList(ctx.S).map(r => r.title.toLowerCase()));
+  let n = 0;
+  for (const r of COOKING_CHEF_START) {
+    if (have.has(r.title.toLowerCase())) continue;
+    await ctx.store.putRecipe({ ...normalizeRecipe(r), device: 'cookingchef', id: ctx.newId(), createdAt: Date.now(), by: 'Startsammlung' });
+    n++;
+  }
+  ctx.toast(n ? `${n} Cooking-Chef-Rezepte hinzugefügt` : 'Startsammlung ist schon da');
+  filter = 'cc'; view = 'rezepte'; openId = null; localStorage.setItem('rz-view', view); ctx.render();
 }
