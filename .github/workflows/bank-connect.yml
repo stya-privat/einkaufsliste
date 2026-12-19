@@ -1,0 +1,41 @@
+name: Bank verbinden
+# Manuell starten: Actions → „Bank verbinden“ → Run workflow. Ablauf: banks → start → finish (siehe README).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'banks = Bank suchen, start = Freigabe-Link, finish = abschließen'
+        required: true
+        type: choice
+        options: [banks, start, finish]
+      text:
+        description: 'banks: Suchbegriff · start: exakter Bankname · finish: Code aus dem Haushaltsbuch'
+        required: true
+      account:
+        description: 'Konto im Haushaltsbuch (giro, paypal, milesmore, amex)'
+        default: giro
+      pick:
+        description: 'Nur bei finish: Nummer des Kontos, falls die Bank mehrere liefert'
+        default: '0'
+permissions:
+  contents: read
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/bank-connect.mjs
+        env:
+          MODE: ${{ inputs.mode }}
+          SEARCH: ${{ inputs.text }}
+          BANK: ${{ inputs.text }}
+          CODE: ${{ inputs.text }}
+          ACCOUNT: ${{ inputs.account }}
+          PICK: ${{ inputs.pick }}
+          FINANCE_ID: ${{ secrets.FINANCE_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          EB_APP_ID: ${{ secrets.EB_APP_ID }}
+          EB_PRIVATE_KEY: ${{ secrets.EB_PRIVATE_KEY }}
