@@ -18,13 +18,8 @@
   <script src="config.js"></script>
 </head>
 <body class="docs">
-  <nav class="modules" aria-label="Bereiche">
-    <a href="index.html" onclick="localStorage.setItem('ekl-module','einkauf')">🛒 Einkauf</a>
-    <a href="index.html" onclick="localStorage.setItem('ekl-module','kalender')">📅 Kalender</a>
-    <a href="haushalt.html">💶 Haushalt</a>
-    <a href="dokumente.html" class="on" aria-current="page">📂 Dokumente</a>
-  </nav>
   <header class="top">
+    <nav class="modules" id="modules" aria-label="Bereiche"></nav>
     <div class="title">
       <h1 id="title">Dokumente</h1>
       <div id="subtitle" class="muted small"></div>
@@ -43,5 +38,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module" src="docs/app.js"></script>
+  <script type="module">import { renderModuleNav } from './modules.js'; renderModuleNav(document.getElementById('modules'), 'dokumente');</script>
 </body>
 </html>

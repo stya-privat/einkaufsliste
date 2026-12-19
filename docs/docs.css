@@ -1,10 +1,6 @@
 /* Dokumente – ergänzt styles.css */
 body.docs { --accent: #6741d9; }
 @media (prefers-color-scheme: dark) { body.docs { --accent: #9775fa; } }
-.modules { display: flex; gap: 4px; padding: calc(6px + var(--safe-t)) 12px 0; }
-.modules a { flex: 1; text-align: center; padding: 6px 2px; border-radius: 10px; font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none; background: var(--card); white-space: nowrap; }
-.modules a.on { background: var(--accent); color: #fff; }
-body.docs .top { padding-top: 8px; }
 
 .auth { display: flex; flex-direction: column; gap: 10px; padding: 10px 20px 40px; max-width: 440px; margin: 0 auto; }
 .auth-icon { font-size: 52px; text-align: center; }

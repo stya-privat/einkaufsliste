@@ -3,17 +3,11 @@ import { createStore, newId, householdId, setHouseholdId } from './store.js';
 import { renderCalendar, calendarTabs } from './calendar.js';
 import { renderFamily, familyTabs, familyBadge, editBirthday } from './family.js';
 import { renderValentin, valentinTabs } from './valentin.js';
+import { inAppModule, renderModuleNav } from './modules.js';
 
-// Bereiche der Familien-App. Einträge mit href öffnen eine eigene Seite.
-const MODULES = [
-  { id: 'einkauf', icon: '🛒', name: 'Einkauf' },
-  { id: 'kalender', icon: '📅', name: 'Kalender' },
-  { id: 'familie', icon: '🏠', name: 'Familie', badge: () => familyBadge(S, me()) },
-  { id: 'valentin', icon: '👦', name: 'Valentin' },
-  { id: 'haushalt', icon: '💶', name: 'Haushalt', href: 'haushalt.html' },
-];
+// Bereiche der Familien-App: siehe modules.js
 let mod = localStorage.getItem('ekl-module') || 'einkauf';
-if (!MODULES.some(m => m.id === mod && !m.href)) mod = 'einkauf';
+if (!inAppModule(mod)) mod = 'einkauf';
 
 // ---------- Helfer ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -178,13 +172,10 @@ function newOfferCount() { const seen = seenOffers(); return matchedOffers().fil
 
 // ---------- Rendering ----------
 function renderModules() {
-  const nav = $('#modules'); nav.replaceChildren();
-  for (const m of MODULES) {
-    nav.append(m.href
-      ? h('a', { class: 'mod', href: m.href }, m.icon, ' ', m.name)
-      : h('button', { class: 'mod' + (mod === m.id ? ' active' : ''), onclick: () => { if (mod === m.id) return; mod = m.id; localStorage.setItem('ekl-module', mod); render(); window.scrollTo(0, 0); } }, m.icon, ' ', m.name,
-        m.badge && mod !== m.id && m.badge() ? h('span', { class: 'mod-badge' }, m.badge()) : null));
-  }
+  renderModuleNav($('#modules'), mod, {
+    badges: { familie: familyBadge(S, me()) },
+    onSelect: (id) => { if (mod === id) return; mod = id; localStorage.setItem('ekl-module', mod); render(); window.scrollTo(0, 0); },
+  });
   $('#btnCards').classList.toggle('hidden', mod !== 'einkauf');
 }
 

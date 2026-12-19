@@ -1,10 +1,6 @@
 /* Verträge & Fristen – ergänzt styles.css */
 body.contracts { --accent: #7048e8; --lv-over: #c92a2a; --lv-urgent: #e03131; --lv-due: #a86500; --lv-later: var(--muted); }
 @media (prefers-color-scheme: dark) { body.contracts { --accent: #9775fa; --lv-over: #ff8787; --lv-urgent: #ff6b6b; --lv-due: #ffd43b; } }
-body.contracts .modules { display: flex; gap: 4px; padding: calc(6px + var(--safe-t)) 12px 0; }
-body.contracts .modules a { flex: 1; text-align: center; padding: 6px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; background: var(--card); }
-body.contracts .modules a.on { background: var(--accent); color: #fff; }
-body.contracts .top { padding-top: 8px; }
 
 .hero-num { font-size: 32px; font-weight: 800; letter-spacing: -.5px; }
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }

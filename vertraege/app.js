@@ -1,4 +1,5 @@
 // Verträge & Fristen: Versicherungen, Abos, Kündigungsfristen und sonstige Termine (TÜV, Ausweis, Steuer …)
+import { renderModuleNav } from '../modules.js';
 import { createStore, newId, householdId } from './store.js';
 import {
   CATEGORIES, catOf, INTERVALS, ACCOUNTS, PEOPLE, RENEWALS, REPEATS,
@@ -6,11 +7,6 @@ import {
   costSummary, agenda, advanceFrist, buildIcs, cancelLetter,
 } from './logic.js';
 
-// Bereiche der Familien-App (weitere Seiten werden hier ergänzt)
-const MODULES = [
-  { href: 'index.html', icon: '🛒', name: 'Einkauf', mod: 'einkauf' },
-  { href: 'vertraege.html', icon: '📑', name: 'Verträge', on: true },
-];
 
 // ---------- Helfer ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -73,12 +69,7 @@ const F_PRESETS = [
 ];
 
 // ---------- Rendering ----------
-function renderModules() {
-  $('#modules').replaceChildren(...MODULES.map(m => h('a', {
-    href: m.href, class: m.on ? 'on' : null, 'aria-current': m.on ? 'page' : null,
-    onclick: m.mod ? () => localStorage.setItem('ekl-module', m.mod) : null,
-  }, m.icon, ' ', m.name)));
-}
+function renderModules() { renderModuleNav($('#modules'), 'vertraege'); }
 
 const TABS = [
   { id: 'anstehend', icon: '⏰', name: 'Anstehend' },

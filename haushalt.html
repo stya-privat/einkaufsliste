@@ -17,12 +17,8 @@
   <script src="config.js"></script>
 </head>
 <body class="finance">
-  <nav class="modules" aria-label="Bereiche">
-    <a href="index.html" onclick="localStorage.setItem('ekl-module','einkauf')">🛒 Einkauf</a>
-    <a href="index.html" onclick="localStorage.setItem('ekl-module','kalender')">📅 Kalender</a>
-    <a href="haushalt.html" class="on" aria-current="page">💶 Haushalt</a>
-  </nav>
   <header class="top">
+    <nav class="modules" id="modules" aria-label="Bereiche"></nav>
     <div class="title">
       <h1 id="title">Haushaltsbuch</h1>
       <div id="subtitle" class="muted small"></div>
@@ -41,5 +37,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module" src="finance/app.js"></script>
+  <script type="module">import { renderModuleNav } from './modules.js'; renderModuleNav(document.getElementById('modules'), 'haushalt');</script>
 </body>
 </html>

@@ -5,10 +5,6 @@ body.finance { --accent: #2b6cb0;
 @media (prefers-color-scheme: dark) {
   body.finance { --accent: #74a9ef; --st-ok: #51cf66; --st-warn: #fcc419; --st-over: #ff6b6b; --st-ok-text: #69db7c; --st-warn-text: #ffd43b; --st-over-text: #ff8787; }
 }
-.modules { display: flex; gap: 4px; padding: calc(6px + var(--safe-t)) 12px 0; }
-.modules a { flex: 1; text-align: center; padding: 6px 4px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; background: var(--card); }
-.modules a.on { background: var(--accent); color: #fff; }
-body.finance .top { padding-top: 8px; }
 
 .auth { display: flex; flex-direction: column; gap: 10px; padding: 10px 20px 40px; max-width: 440px; margin: 0 auto; }
 .auth-icon { font-size: 52px; text-align: center; }
