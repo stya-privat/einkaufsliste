@@ -554,7 +554,9 @@ function renderImport() {
   // Bank-Abruf
   v.append(h('h3', { class: 'sec' }, '🔄 Automatischer Bankabruf'), h('div', { class: 'card small' },
     h('p', {}, 'Vorbereitet: Ein täglicher Abruf über die PSD2-Schnittstelle (Anbieter Enable Banking, Modus „nur eigene Konten“) holt die Umsätze aller Konten und ordnet sie automatisch zu. Die Zugangsdaten liegen nie in der App, sondern nur als geheime Einstellungen im GitHub-Repo.'),
-    h('p', { class: 'muted' }, 'Status: ', Object.keys(S.meta.bank?.links || {}).length ? `${Object.keys(S.meta.bank.links).length} Konto/Konten verbunden` : 'noch nicht eingerichtet – machen wir zusammen.')));
+    h('p', { class: 'muted' }, 'Status: ', Object.keys(S.meta.bank?.links || {}).length ? `${Object.keys(S.meta.bank.links).length} Konto/Konten verbunden` : 'noch nicht eingerichtet (siehe EINRICHTUNG.md).'),
+    store.fid ? h('p', { class: 'muted' }, 'ID dieses Haushaltsbuchs (Secret FINANCE_ID): ', h('code', { style: 'user-select:all;word-break:break-all' }, store.fid), ' ',
+      h('button', { class: 'link', onclick: async () => { try { await navigator.clipboard.writeText(store.fid); toast('ID kopiert'); } catch { toast('Bitte markieren und kopieren'); } } }, 'kopieren')) : null));
 
   // Sicherung
   v.append(h('h3', { class: 'sec' }, '💾 Sicherung'), h('div', { class: 'card' },
