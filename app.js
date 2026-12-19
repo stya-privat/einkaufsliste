@@ -2,12 +2,14 @@ import { CATEGORIES, LISTS, CATALOG, defaultSuggestions, norm, guessCategory, em
 import { createStore, newId, householdId, setHouseholdId } from './store.js';
 import { renderCalendar, calendarTabs } from './calendar.js';
 import { renderFamily, familyTabs, familyBadge, editBirthday } from './family.js';
+import { renderValentin, valentinTabs } from './valentin.js';
 
 // Bereiche der Familien-App. Einträge mit href öffnen eine eigene Seite.
 const MODULES = [
   { id: 'einkauf', icon: '🛒', name: 'Einkauf' },
   { id: 'kalender', icon: '📅', name: 'Kalender' },
   { id: 'familie', icon: '🏠', name: 'Familie', badge: () => familyBadge(S, me()) },
+  { id: 'valentin', icon: '👦', name: 'Valentin' },
   { id: 'haushalt', icon: '💶', name: 'Haushalt', href: 'haushalt.html' },
 ];
 let mod = localStorage.getItem('ekl-module') || 'einkauf';
@@ -32,7 +34,7 @@ const euro = (n) => n == null ? '' : n.toLocaleString('de-DE', { style: 'currenc
 const fmtDate = (s) => { try { return new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); } catch { return ''; } };
 
 // ---------- Zustand ----------
-let store; let S = { items: {}, events: {}, notes: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
+let store; let S = { items: {}, events: {}, notes: {}, kid: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
 let tab = localStorage.getItem('ekl-tab') || 'discounter';
 let query = ''; let inputFocused = false; let showDone = false;
 let offers = null; let offerFilter = 'alle'; let offerSearch = '';
@@ -188,9 +190,10 @@ function renderModules() {
 
 function renderTabs() {
   const nav = $('#tabbar'); nav.replaceChildren();
-  if (mod === 'kalender' || mod === 'familie') {
-    for (const t of (mod === 'kalender' ? calendarTabs : familyTabs)(calCtx())) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
-      h('span', { class: 'tab-icon' }, t.icon, t.badge ? h('span', { class: 'badge' + (t.hot ? ' hot' : '') }, t.badge) : null), h('span', { class: 'tab-label' }, t.name)));
+  const subTabs = { kalender: calendarTabs, familie: familyTabs, valentin: valentinTabs }[mod];
+  if (subTabs) {
+    for (const t of subTabs(calCtx())) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
+      h('span', { class: 'tab-icon' }, t.icon, t.badge ? h('span', { class: 'badge' + (t.hot || mod === 'valentin' ? ' hot' : '') }, t.badge) : null), h('span', { class: 'tab-label' }, t.name)));
     return;
   }
   const tabs = [...Object.entries(LISTS).map(([id, l]) => ({ id, icon: l.icon, name: l.name, badge: itemsOf(id).filter(i => !i.done).length })),
@@ -396,10 +399,12 @@ function render() {
   renderModules();
   if (mod === 'kalender') renderCalendar(calCtx());
   else if (mod === 'familie') renderFamily(calCtx());
+  else if (mod === 'valentin') renderValentin(calCtx());
   else if (tab === 'angebote') renderOffers(); else renderList(LISTS[tab] ? tab : 'discounter');
   renderTabs();
 }
-const calCtx = () => ({ h, $, S, store: store || { putEvent() { toast('Einen Moment, lädt noch…'); }, deleteEvent() {}, putNote() { toast('Einen Moment, lädt noch…'); }, deleteNote() {} }, toast, openSheet, closeSheet, me, newId, render, openBirthday: (ev) => editBirthday(calCtx(), ev) });
+const loading = () => toast('Einen Moment, lädt noch…');
+const calCtx = () => ({ h, $, S, store: store || { putEvent: loading, deleteEvent() {}, putNote: loading, deleteNote() {}, putKid: loading, deleteKid() {} }, toast, openSheet, closeSheet, me, newId, render, openBirthday: (ev) => editBirthday(calCtx(), ev) });
 
 // ---------- Sheet / Einstellungen ----------
 function openSheet(content) { $('#sheetBody').replaceChildren(content); $('#sheet').classList.remove('hidden'); }
