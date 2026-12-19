@@ -1,12 +1,10 @@
-// Firebase-Konfiguration für das gemeinsame Synchronisieren.
-// Solange hier null steht, speichert die App nur auf dem jeweiligen Gerät.
-// Werte aus der Firebase-Konsole: Projekteinstellungen > Allgemein > Meine Apps > Web-App > SDK-Konfiguration
-window.FIREBASE_CONFIG = null;
-/* Beispiel:
+// Firebase-Konfiguration für das gemeinsame Synchronisieren (öffentliche Web-Konfiguration, kein Geheimnis).
+// Zugriff wird über firestore.rules und den Haushalts-Code geschützt.
 window.FIREBASE_CONFIG = {
-  apiKey: "AIza...",
-  authDomain: "einkaufsliste-xyz.firebaseapp.com",
-  projectId: "einkaufsliste-xyz",
-  appId: "1:123:web:abc"
+  apiKey: "AIzaSyC-e5wlALjWHZf8H1gpbhdv1iwBex5LmGw",
+  authDomain: "einkaufsliste-87fe0.firebaseapp.com",
+  projectId: "einkaufsliste-87fe0",
+  storageBucket: "einkaufsliste-87fe0.firebasestorage.app",
+  messagingSenderId: "847644144545",
+  appId: "1:847644144545:web:2aa0ee475104c02defd1e0"
 };
-*/

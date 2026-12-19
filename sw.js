@@ -1,5 +1,5 @@
 // Service Worker: App-Dateien offline verfügbar halten.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CORE = [
   './', 'index.html', 'styles.css', 'app.js', 'catalog.js', 'store.js', 'config.js', 'manifest.webmanifest',
   'vendor/firebase-app.js', 'vendor/firebase-auth.js', 'vendor/firebase-firestore.js',
