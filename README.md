@@ -11,6 +11,10 @@ Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf meh
 - **Kundenkarten:** Links zu den Händler-Apps und Screenshot des eigenen Kundenkarten-Codes (offline)
 - **Offline:** App-Dateien per Service Worker, Listen über den Offline-Cache von Firestore; Änderungen werden nachsynchronisiert
 
+## Dokumente
+
+Private Unterlagen aus der Familien-Dropbox, wichtige Dokumente griffbereit und offline: siehe [DOKUMENTE.md](DOKUMENTE.md) (Einrichtung der Dropbox-App).
+
 ## Einrichtung
 
 1. **Hosting:** Repo auf GitHub (öffentlich), *Settings → Pages → Deploy from branch → main / root*.
@@ -32,4 +36,5 @@ Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf meh
 | `store.js` | Speicherung lokal oder über Firestore |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline & Installation |
 | `scripts/fetch-offers.mjs`, `.github/workflows/offers.yml`, `offers-config.json` | Angebote |
+| `dokumente.html`, `docs/` | Dokumente aus Dropbox (Anleitung `DOKUMENTE.md`, Tests `node --test docs/test/logic.test.mjs`) |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |
