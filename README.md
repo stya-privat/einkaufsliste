@@ -15,6 +15,17 @@ Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf meh
 
 Gemeinsamer Kalender für Nadja, Marian und Valentin mit Zwei-Wege-Sync zu Google Kalender. Funktionen und Einrichtung: siehe [KALENDER.md](KALENDER.md).
 
+## Valentin-Bereich
+
+Eigener Bereich (👦 im Umschalter oben) mit vier Reitern:
+
+- **Übersicht:** Alter, nächster Geburtstag, was als Nächstes an Vorsorge/Impfungen dran ist, Valentins Termine aus dem Familienkalender (mit Schnell-Knöpfen Kinderarzt, Kita, Schwimmkurs …), Kontakte mit Anruf-Knopf und eine Notiz für Wichtiges (Allergien, Krankenkasse …).
+- **Vorsorge:** U1 bis J2 nach dem gelben Heft und die Standardimpfungen nach STIKO-Impfkalender 2026, jeweils mit Datum aus dem Geburtsdatum berechnet. Antippen → als erledigt eintragen (bei U-Untersuchungen mit Größe/Gewicht) oder direkt einen Termin im Familienkalender anlegen. Beim ersten Einrichten lassen sich alle bisher fälligen Punkte auf einmal als erledigt übernehmen.
+- **Größen:** aktuelle Kleider-, Schuh- usw. Größen (zum Teilen mit Oma & Co.) und Verlauf von Größe und Gewicht.
+- **Ideen:** Geschenkideen nach Anlass (Geburtstag, Weihnachten, Ostern) mit Countdown, Status Idee → gekauft → verschenkt und „Wunschliste teilen“.
+
+Daten liegen in Firestore unter `households/{hid}/valentin`, Termine ganz normal in `households/{hid}/events` (mit Valentin als Person). **Nach dem Einspielen die Regeln aus `firestore.rules` in Firebase neu veröffentlichen.**
+
 ## Einrichtung
 
 1. **Hosting:** Repo auf GitHub (öffentlich), *Settings → Pages → Deploy from branch → main / root*.
@@ -38,4 +49,5 @@ Gemeinsamer Kalender für Nadja, Marian und Valentin mit Zwei-Wege-Sync zu Googl
 | `scripts/fetch-offers.mjs`, `.github/workflows/offers.yml`, `offers-config.json` | Angebote |
 | `calendar.js`, `calendar-core.js` | Familienkalender (Oberfläche, Wiederholungen, Schnelleingabe) |
 | `scripts/calendar-sync/`, `.github/workflows/calendar-sync.yml` | Google-Kalender-Sync (GitHub Action) |
+| `valentin.js`, `valentin-core.js` | Valentin-Bereich (Oberfläche bzw. Vorsorge-Fahrplan) |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |

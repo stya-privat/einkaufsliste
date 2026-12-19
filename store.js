@@ -11,6 +11,7 @@ class LocalStore {
     this.state = raw || { items: {}, meta: emptyMeta() };
     this.state.meta = { ...emptyMeta(), ...this.state.meta };
     this.state.events ||= {};
+    this.state.kid ||= {};
     this.subs = new Set();
   }
   async init() { this.emit(); }
@@ -30,6 +31,9 @@ class LocalStore {
   // Kalender
   async putEvent(ev) { this.state.events[ev.id] = { ...(this.state.events[ev.id] || {}), ...clean(ev) }; this.emit(); }
   async deleteEvent(ev) { delete this.state.events[ev.id]; this.emit(); }
+  // Valentin-Bereich
+  async putKid(doc) { this.state.kid[doc.id] = { ...(this.state.kid[doc.id] || {}), ...clean(doc) }; this.emit(); }
+  async deleteKid(id) { delete this.state.kid[id]; this.emit(); }
 }
 
 // Firestore mag keine undefined-Werte
@@ -38,7 +42,7 @@ const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !=
 class CloudStore {
   constructor(config, householdId) {
     this.mode = 'cloud'; this.config = config; this.hid = householdId;
-    this.state = { items: {}, meta: emptyMeta(), events: {} };
+    this.state = { items: {}, meta: emptyMeta(), events: {}, kid: {} };
     this.subs = new Set(); this.ready = false; this.status = 'verbinde…';
   }
   async init() {
@@ -77,6 +81,13 @@ class CloudStore {
       this.state.events = events; this.calError = null;
       this.emit();
     }, (e) => { console.error(e); this.calError = e.code || e.message; this.emit(); }); // z. B. Regeln noch nicht aktualisiert
+    this.kidCol = fs.collection(db, 'households', this.hid, 'valentin');
+    fs.onSnapshot(this.kidCol, (qs) => {
+      const kid = {};
+      qs.forEach(d => { kid[d.id] = { ...d.data(), id: d.id }; });
+      this.state.kid = kid; this.kidError = null;
+      this.emit();
+    }, (e) => { console.error(e); this.kidError = e.code || e.message; this.emit(); });
   }
   fail(e) { console.error(e); this.status = 'Fehler: ' + (e.code || e.message); this.emit(); }
   subscribe(cb) { this.subs.add(cb); cb(this.state); return () => this.subs.delete(cb); }
@@ -116,6 +127,14 @@ class CloudStore {
       this.w(this.fs.deleteDoc(this.fs.doc(this.eventsCol, ev.id)));
     }
   }
+
+  // Valentin-Bereich: ein Dokument pro Eintrag (Profil, U-Untersuchung, Impfung, Messung, Geschenkidee …)
+  async putKid(doc) {
+    const data = clean(doc);
+    this.state.kid[doc.id] = { ...(this.state.kid[doc.id] || {}), ...data }; this.emit();
+    this.w(this.fs.setDoc(this.fs.doc(this.kidCol, doc.id), data, { merge: true }));
+  }
+  async deleteKid(id) { delete this.state.kid[id]; this.emit(); this.w(this.fs.deleteDoc(this.fs.doc(this.kidCol, id))); }
 
   // Lokale Daten beim ersten Verbinden hochladen
   async importLocal(local) {
