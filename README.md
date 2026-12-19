@@ -11,9 +11,13 @@ Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf meh
 - **Kundenkarten:** Links zu den Händler-Apps und Screenshot des eigenen Kundenkarten-Codes (offline)
 - **Offline:** App-Dateien per Service Worker, Listen über den Offline-Cache von Firestore; Änderungen werden nachsynchronisiert
 
-Oben auf jeder Seite wechselt ein Umschalter zwischen den Bereichen: 🛒 Einkauf · 📅 Kalender · 🏠 Familie · 👦 Valentin · 💶 Haushalt · 📑 Verträge · 📂 Dokumente. Alle Bereiche funktionieren offline (Service Worker `sw.js`).
+Oben auf jeder Seite wechselt ein Umschalter zwischen den Bereichen: 🛒 Einkauf · 🍳 Rezepte · 📅 Kalender · 🏠 Familie · 👦 Valentin · 💶 Haushalt · 📑 Verträge · 📂 Dokumente. Alle Bereiche funktionieren offline (Service Worker `sw.js`).
 
-**Einrichtung:** alle einmaligen Schritte (Firebase, Google Kalender, Dropbox, Haushaltsbuch …) stehen gebündelt in **[EINRICHTUNG.md](EINRICHTUNG.md)**.
+**Einrichtung:** alle einmaligen Schritte (Firebase, Google Kalender, Dropbox, Rezept-Dienst, Haushaltsbuch …) stehen gebündelt in **[EINRICHTUNG.md](EINRICHTUNG.md)**.
+
+## 🍳 Rezepte & Wochenplan
+
+Rezepte importieren (Chefkoch, Instagram, Notion, Foto), Kochmodus mit Timern, Meal Prep und KI-Wochenplan. Details: [REZEPTE.md](REZEPTE.md).
 
 ## 📅 Familienkalender
 
@@ -73,13 +77,14 @@ Private Unterlagen aus der Familien-Dropbox, wichtige Dokumente griffbereit und 
 
 ## Firestore
 
-Alle Regeln stehen in **einer** Datei `firestore.rules` (Einkauf, Kalender, Pinnwand, Valentin, Verträge unter `households/{Haushalts-Code}/…`; Haushaltsbuch unter `finance/…` nur mit bestätigter E-Mail). Nach Änderungen den kompletten Inhalt in der Firebase-Konsole unter *Firestore → Regeln* veröffentlichen.
+Alle Regeln stehen in **einer** Datei `firestore.rules` (Einkauf, Rezepte, Kalender, Pinnwand, Valentin, Verträge unter `households/{Haushalts-Code}/…`; Haushaltsbuch unter `finance/…` nur mit bestätigter E-Mail). Nach Änderungen den kompletten Inhalt in der Firebase-Konsole unter *Firestore → Regeln* veröffentlichen.
 
 ## Tests
 
 ```
 node scripts/calendar-sync/test.mjs      # vorher: cd scripts/calendar-sync && npm ci
 node vertraege/logic.test.mjs
+node tests/recipes-core.test.mjs
 node --test docs/test/logic.test.mjs
 ```
 
@@ -98,6 +103,8 @@ node --test docs/test/logic.test.mjs
 | `vertraege.html`, `vertraege/` | Verträge & Fristen (Logik in `logic.js`) |
 | `dokumente.html`, `docs/` | Dokumente aus Dropbox (Anleitung `DOKUMENTE.md`, Tests `node --test docs/test/logic.test.mjs`) |
 | `modules.js` | Gemeinsamer Bereichs-Umschalter oben auf allen Seiten |
+| `recipes.js`, `recipes-core.js`, `notion-import.js` | Rezepte, Kochmodus, Meal Prep, Wochenplan |
+| `worker/`, `.github/workflows/recipe-worker.yml` | Rezept-Dienst (Cloudflare Worker mit Claude) für Link-/Foto-Import und KI-Wochenplan |
 | `family.js` | Familie: Pinnwand, Geburtstage, Geschenke |
 | `haushalt.html`, `finance/app.js`, `finance/finance.css` | Oberfläche Haushaltsbuch |
 | `finance/data.js` | Kategorien, Standardbudgets, Konten, eingebaute Zuordnungsregeln (Banken & Amazon) |

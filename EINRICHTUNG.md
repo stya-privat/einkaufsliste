@@ -2,7 +2,7 @@
 
 Alles andere ist erledigt: Die Bereiche sind zusammengeführt, getestet und laufen. Diese Liste enthält nur noch, was **du selbst** einmalig machen musst, weil es deine Konten betrifft. Reihenfolge so lassen, spätere Schritte brauchen Dinge aus früheren.
 
-Zeitbedarf insgesamt ca. 45 Minuten. Am besten am Computer; Schritt 6 bis 8 auf dem iPhone.
+Zeitbedarf insgesamt ca. 1 Stunde. Schritte 1–9 am besten am Computer, Schritt 10 auf beiden iPhones.
 
 Du brauchst nebeneinander offen:
 - Firebase-Konsole: <https://console.firebase.google.com/project/einkaufsliste-87fe0>
@@ -20,12 +20,12 @@ Für das Haushaltsbuch (Kontodaten sind nur mit echtem Login sichtbar).
 
 ## 2. Firebase: Regeln einmal veröffentlichen (2 Min.)
 
-Eine einzige Datei für alle Bereiche (Einkauf, Kalender, Pinnwand, Valentin, Verträge, Haushaltsbuch).
+Eine einzige Datei für alle Bereiche (Einkauf, Rezepte, Kalender, Pinnwand, Valentin, Verträge, Haushaltsbuch).
 
 - [ ] Im Repo die Datei **`firestore.rules`** öffnen → rechts oben *Copy raw file* (📋).
 - [ ] Firebase-Konsole → **Firestore Database** → Reiter *Regeln* → alles markieren, ersetzen durch den kopierten Inhalt → **Veröffentlichen**.
 
-Ab jetzt funktionieren Kalender, Pinnwand, Valentin und Verträge auch gemeinsam auf beiden Handys.
+Ab jetzt funktionieren Rezepte, Kalender, Pinnwand, Valentin und Verträge auch gemeinsam auf beiden Handys.
 
 ## 3. Firebase: Schlüssel für das Dienstkonto herunterladen (2 Min.)
 
@@ -33,7 +33,7 @@ Damit GitHub im Hintergrund mit Google Kalender (und später der Bank) abgleiche
 
 - [ ] Firebase-Konsole → ⚙️ *Projekteinstellungen* → Reiter **Dienstkonten** → **Neuen privaten Schlüssel generieren** → *Schlüssel generieren*.
 - Es wird eine `.json`-Datei heruntergeladen. Darin steht bei `client_email` eine Adresse wie `firebase-adminsdk-xxxxx@einkaufsliste-87fe0.iam.gserviceaccount.com` – die brauchst du in Schritt 5.
-- Die Datei ist geheim: nicht ins Repo, nicht per Mail verschicken. Nach Schritt 6 kannst du sie löschen.
+- Die Datei ist geheim: nicht ins Repo, nicht per Mail verschicken. Nach Schritt 7 kannst du sie löschen (siehe aber Schritt 11).
 
 ## 4. Google: Kalender-Schnittstelle einschalten (1 Min.)
 
@@ -81,16 +81,38 @@ Für den Bereich 📂 Dokumente. Mit dem Dropbox-Konto, in dem eure Unterlagen l
 
 Ausführlich mit Hilfe bei Problemen: [DOKUMENTE.md](DOKUMENTE.md).
 
-## 9. Auf dem iPhone (10 Min., beide Handys)
+## 9. Rezept-Dienst für Import und KI-Wochenplan (10 Min.)
 
-- [ ] App in Safari öffnen und einmal neu laden (bzw. vom Home-Bildschirm öffnen, schließen, wieder öffnen), damit die neue Version mit allen Bereichen geladen wird. Oben müssen 7 Bereiche zu sehen sein.
+Für 🍳 Rezepte: Links (chefkoch.de), Instagram, Fotos und den KI-Wochenplan. Ohne diesen Schritt gehen Rezepte trotzdem – von Hand, per Text oder Notion-Export.
+
+- [ ] **Claude-API-Schlüssel:** <https://console.anthropic.com> → *API Keys* → *Create Key* → kopieren. Unter *Billing* etwas Guthaben aufladen (z. B. 5 €; ein Import kostet grob 1 Cent, ein Wochenplan wenige Cent).
+- [ ] **Cloudflare (kostenlos):** Konto auf <https://dash.cloudflare.com> anlegen. Die **Account ID** notieren (Übersichtsseite rechts unten, oder *Workers & Pages* rechts). Dann oben rechts Profil → *My Profile* → *API Tokens* → *Create Token* → Vorlage **„Edit Cloudflare Workers“** → *Continue to summary* → *Create Token* → Token kopieren.
+- [ ] **Ein Passwort ausdenken** für den Dienst (lang, z. B. 4 zufällige Wörter). Das ist der App-Schlüssel.
+- [ ] **GitHub-Secrets** (wie in Schritt 7):
+
+| Name | Inhalt |
+|---|---|
+| [ ] `ANTHROPIC_API_KEY` | Claude-API-Schlüssel |
+| [ ] `CLOUDFLARE_API_TOKEN` | Cloudflare-Token |
+| [ ] `CLOUDFLARE_ACCOUNT_ID` | Account ID |
+| [ ] `RECIPE_APP_KEY` | das ausgedachte Passwort |
+
+- [ ] Repo → *Actions* → „Rezept-Dienst veröffentlichen“ → *Run workflow*. Im Protokoll des Laufs steht am Ende die Adresse, etwa `https://familie-rezepte.<dein-name>.workers.dev` – kopieren.
+- Die Adresse und das Passwort trägst du in Schritt 10 einmal in der App ein.
+
+Ausführlich: [REZEPTE.md](REZEPTE.md).
+
+## 10. Auf dem iPhone (10 Min., beide Handys)
+
+- [ ] App in Safari öffnen und einmal neu laden (bzw. vom Home-Bildschirm öffnen, schließen, wieder öffnen), damit die neue Version mit allen Bereichen geladen wird. Oben müssen 8 Bereiche zu sehen sein (die Leiste lässt sich seitlich wischen).
 - [ ] Zweites Handy: falls noch nicht geschehen ⚙️ → Haushalts-Code eingeben.
 - [ ] **💶 Haushalt:** *Neues Konto erstellen* (E-Mail + Passwort) → Bestätigungs-Mail anklicken → *Haushaltsbuch anlegen* → ⚙️ → Marian per E-Mail einladen. Marian erstellt danach mit genau dieser Adresse ein eigenes Konto und landet automatisch im selben Buch.
 - [ ] **📂 Dokumente:** *Mit Dropbox verbinden* → anmelden. Dann im Reiter *Ordner* zum Unterlagen-Ordner → ⚙️ → *„… als Start“*. Auf dem zweiten Handy nur noch verbinden.
+- [ ] **🍳 Rezepte:** ⚙️ *KI & Vorlieben* → Adresse und Passwort aus Schritt 9 eintragen → *Testen* → *Speichern*. Gilt automatisch für beide Handys.
 - [ ] **👦 Valentin:** Geburtsdatum eintragen; bisher erledigte U-Untersuchungen/Impfungen mit einem Tipp übernehmen. Sein Geburtstag steht dann automatisch im Kalender und unter 🏠 Familie.
 - [ ] **🏠 Familie → Geburtstage:** wichtige Geburtstage eintippen („Oma Gisela 12.3.1955“).
 
-## 10. Später, wenn ihr wollt: automatischer Bankabruf
+## 11. Später, wenn ihr wollt: automatischer Bankabruf
 
 Nicht nötig für den Start – Umsätze lassen sich jederzeit per CSV-Datei importieren (💶 → Import). Der automatische Abruf über Enable Banking braucht eine Registrierung dort und die Freigabe bei jeder Bank. Das machen wir am besten gemeinsam; die Schritte stehen in der [README](README.md#automatischer-bankabruf-vorbereitet-optional). Dafür wird die JSON-Datei aus Schritt 3 noch einmal gebraucht (Secret `FIREBASE_SERVICE_ACCOUNT`, gleicher Inhalt wie `GOOGLE_SERVICE_ACCOUNT`) – also besser noch nicht löschen, falls ihr das bald angeht. Die ID für `FINANCE_ID` steht im Haushaltsbuch unter ⚙️ → *Automatischer Bankabruf*.
 
@@ -101,6 +123,7 @@ Nicht nötig für den Start – Umsätze lassen sich jederzeit per CSV-Datei imp
 - [ ] Handy A legt einen Artikel in 🛒 an → erscheint auf Handy B.
 - [ ] Termin in 📅 anlegen → nach spätestens 10 Min. im Google-Kalender „Familie“.
 - [ ] Notiz an die 🏠 Pinnwand → Handy B zeigt „neu“.
+- [ ] 🍳 Rezepte → Import → einen chefkoch.de-Link einfügen → Rezept erscheint.
 - [ ] 💶 öffnet nach Login das gemeinsame Haushaltsbuch.
 - [ ] 📂 zeigt die Dropbox-Ordner; ein Dokument mit ⭐ markieren → Flugmodus an → Dokument lässt sich trotzdem öffnen.
 

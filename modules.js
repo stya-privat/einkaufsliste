@@ -2,6 +2,7 @@
 // Bereiche ohne `page` leben in index.html (app.js), die anderen sind eigene Seiten.
 export const MODULES = [
   { id: 'einkauf', icon: '🛒', name: 'Einkauf' },
+  { id: 'rezepte', icon: '🍳', name: 'Rezepte' },
   { id: 'kalender', icon: '📅', name: 'Kalender' },
   { id: 'familie', icon: '🏠', name: 'Familie' },
   { id: 'valentin', icon: '👦', name: 'Valentin' },

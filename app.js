@@ -3,6 +3,7 @@ import { createStore, newId, householdId, setHouseholdId } from './store.js';
 import { renderCalendar, calendarTabs } from './calendar.js';
 import { renderFamily, familyTabs, familyBadge, editBirthday } from './family.js';
 import { renderValentin, valentinTabs } from './valentin.js';
+import { renderRecipes, recipeTabs } from './recipes.js';
 import { inAppModule, renderModuleNav } from './modules.js';
 
 // Bereiche der Familien-App: siehe modules.js
@@ -28,7 +29,7 @@ const euro = (n) => n == null ? '' : n.toLocaleString('de-DE', { style: 'currenc
 const fmtDate = (s) => { try { return new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); } catch { return ''; } };
 
 // ---------- Zustand ----------
-let store; let S = { items: {}, events: {}, notes: {}, kid: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
+let store; let S = { items: {}, events: {}, notes: {}, kid: {}, recipes: {}, meals: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
 let tab = localStorage.getItem('ekl-tab') || 'discounter';
 let query = ''; let inputFocused = false; let showDone = false;
 let offers = null; let offerFilter = 'alle'; let offerSearch = '';
@@ -100,24 +101,29 @@ const fmtQty = (it) => {
   return it.unit ? `${n} ${it.unit}` : `${n}×`;
 };
 
-async function addToList(list, raw) {
-  const { name, qty, unit } = parseInput(raw); if (!name) return;
+// Mehrere Artikel auf einmal (z. B. Zutaten aus Rezepten): [{ name, qty, unit, note }]
+async function addItems(list, items) {
+  for (const it of items) await addToList(list, it, { quiet: true });
+}
+
+async function addToList(list, raw, { quiet = false } = {}) {
+  const parsed = typeof raw === 'string' ? parseInput(raw) : { ...raw, name: catalogEntry(raw.name)?.name || raw.name };
+  const { name, qty, unit } = parsed; const note = parsed.note || ''; if (!name) return;
   const existing = itemsOf(list).find(i => norm(i.name) === norm(name));
   if (existing && !existing.done) {
     // schon auf der Liste: Menge erhöhen statt doppelt eintragen
     const sameUnit = (existing.unit || '') === unit;
     const nq = sameUnit ? (existing.qty || 1) + (qty || 1) : (qty || existing.qty || 1);
-    await store.updateItem(existing.id, { qty: nq, unit: sameUnit ? existing.unit || '' : unit });
-    toast(`${name}: ${fmtQty({ qty: nq, unit }) || nq + '×'}`);
+    await store.updateItem(existing.id, { qty: nq, unit: sameUnit ? existing.unit || '' : unit, ...(note ? { note: [existing.note, note].filter(Boolean).join(' + ') } : {}) });
+    if (!quiet) toast(`${name}: ${fmtQty({ qty: nq, unit }) || nq + '×'}`);
     return;
   }
-  if (existing) await store.updateItem(existing.id, { done: false, doneAt: null, qty: qty || 1, unit, by: me() });
+  if (existing) await store.updateItem(existing.id, { done: false, doneAt: null, qty: qty || 1, unit, note, by: me() });
   else {
     const cat = guessCategory(name, S.meta.learned);
-    await store.addItem({ id: newId(), list, name, qty: qty || 1, unit, note: '', cat, done: false, by: me(), createdAt: Date.now() });
+    await store.addItem({ id: newId(), list, name, qty: qty || 1, unit, note, cat, done: false, by: me(), createdAt: Date.now() });
   }
-  store.bumpStat(list, name).catch(console.error);
-  toast(`${name} hinzugefügt`);
+  if (!quiet) { store.bumpStat(list, name).catch(console.error); toast(`${name} hinzugefügt`); }
 }
 
 // ---------- Angebote ----------
@@ -181,9 +187,9 @@ function renderModules() {
 
 function renderTabs() {
   const nav = $('#tabbar'); nav.replaceChildren();
-  const subTabs = { kalender: calendarTabs, familie: familyTabs, valentin: valentinTabs }[mod];
+  const subTabs = { kalender: () => calendarTabs(calCtx()), familie: () => familyTabs(calCtx()), valentin: () => valentinTabs(calCtx()), rezepte: () => recipeTabs(rzCtx()) }[mod];
   if (subTabs) {
-    for (const t of subTabs(calCtx())) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
+    for (const t of subTabs()) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
       h('span', { class: 'tab-icon' }, t.icon, t.badge ? h('span', { class: 'badge' + (t.hot || mod === 'valentin' ? ' hot' : '') }, t.badge) : null), h('span', { class: 'tab-label' }, t.name)));
     return;
   }
@@ -391,11 +397,14 @@ function render() {
   if (mod === 'kalender') renderCalendar(calCtx());
   else if (mod === 'familie') renderFamily(calCtx());
   else if (mod === 'valentin') renderValentin(calCtx());
+  else if (mod === 'rezepte') renderRecipes(rzCtx());
   else if (tab === 'angebote') renderOffers(); else renderList(LISTS[tab] ? tab : 'discounter');
   renderTabs();
 }
 const loading = () => toast('Einen Moment, lädt noch…');
 const calCtx = () => ({ h, $, S, store: store || { putEvent: loading, deleteEvent() {}, putNote: loading, deleteNote() {}, putKid: loading, deleteKid() {} }, toast, openSheet, closeSheet, me, newId, render, openBirthday: (ev) => editBirthday(calCtx(), ev) });
+const rzCtx = () => ({ h, $, S, store: store || { putRecipe: loading, deleteRecipe() {}, putMeal: loading, deleteMeal() {}, setMeta() {} },
+  toast, openSheet, closeSheet, me, newId, render, LISTS, addItems });
 
 // ---------- Sheet / Einstellungen ----------
 function openSheet(content) { $('#sheetBody').replaceChildren(content); $('#sheet').classList.remove('hidden'); }

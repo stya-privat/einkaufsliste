@@ -1,0 +1,35 @@
+name: Rezept-Dienst veröffentlichen
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', 'recipes-core.js', '.github/workflows/recipe-worker.yml']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      APP_KEY: ${{ secrets.RECIPE_APP_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: node tests/recipes-core.test.mjs
+      - name: Abhängigkeiten
+        working-directory: worker
+        run: npm ci
+      - name: Veröffentlichen (Cloudflare Workers)
+        if: ${{ env.CF_TOKEN != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            ANTHROPIC_API_KEY
+            APP_KEY

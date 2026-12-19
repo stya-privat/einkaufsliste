@@ -13,6 +13,7 @@ class LocalStore {
     this.state.events ||= {};
     this.state.notes ||= {};
     this.state.kid ||= {};
+    this.state.recipes ||= {}; this.state.meals ||= {};
     this.subs = new Set();
   }
   async init() { this.emit(); }
@@ -38,6 +39,12 @@ class LocalStore {
   // Valentin-Bereich
   async putKid(doc) { this.state.kid[doc.id] = { ...(this.state.kid[doc.id] || {}), ...clean(doc) }; this.emit(); }
   async deleteKid(id) { delete this.state.kid[id]; this.emit(); }
+  // Rezepte & Wochenplan
+  async putRecipe(r) { this.state.recipes[r.id] = { ...(this.state.recipes[r.id] || {}), ...clean(r) }; this.emit(); }
+  async deleteRecipe(id) { delete this.state.recipes[id]; this.emit(); }
+  async putMeal(m) { this.state.meals[m.id] = { ...(this.state.meals[m.id] || {}), ...clean(m) }; this.emit(); }
+  async deleteMeal(id) { delete this.state.meals[id]; this.emit(); }
+  async setMeta(key, value) { this.state.meta[key] = value; this.emit(); }
 }
 
 // Firestore mag keine undefined-Werte
@@ -46,7 +53,7 @@ const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !=
 class CloudStore {
   constructor(config, householdId) {
     this.mode = 'cloud'; this.config = config; this.hid = householdId;
-    this.state = { items: {}, meta: emptyMeta(), events: {}, notes: {}, kid: {} };
+    this.state = { items: {}, meta: emptyMeta(), events: {}, notes: {}, kid: {}, recipes: {}, meals: {} };
     this.subs = new Set(); this.ready = false; this.status = 'verbinde…';
   }
   async init() {
@@ -99,6 +106,14 @@ class CloudStore {
       this.state.kid = kid; this.kidError = null;
       this.emit();
     }, (e) => { console.error(e); this.kidError = e.code || e.message; this.emit(); });
+    // Rezepte und Wochenplan (inkl. Meal-Prep-Vorrat)
+    for (const [name, key] of [['recipes', 'recipes'], ['meals', 'meals']]) {
+      const col = fs.collection(db, 'households', this.hid, name); this[name + 'Col'] = col;
+      fs.onSnapshot(col, (qs) => {
+        const out = {}; qs.forEach(d => { out[d.id] = { ...d.data(), id: d.id }; });
+        this.state[key] = out; this.recipeError = null; this.emit();
+      }, (e) => { console.error(e); this.recipeError = e.code || e.message; this.emit(); });
+    }
   }
   fail(e) { console.error(e); this.status = 'Fehler: ' + (e.code || e.message); this.emit(); }
   subscribe(cb) { this.subs.add(cb); cb(this.state); return () => this.subs.delete(cb); }
@@ -153,6 +168,18 @@ class CloudStore {
     this.w(this.fs.setDoc(this.fs.doc(this.kidCol, doc.id), data, { merge: true }));
   }
   async deleteKid(id) { delete this.state.kid[id]; this.emit(); this.w(this.fs.deleteDoc(this.fs.doc(this.kidCol, id))); }
+  // Rezepte & Wochenplan
+  async putRecipe(r) {
+    const data = clean(r); this.state.recipes[r.id] = { ...(this.state.recipes[r.id] || {}), ...data }; this.emit();
+    this.w(this.fs.setDoc(this.fs.doc(this.recipesCol, r.id), data, { merge: true }));
+  }
+  async deleteRecipe(id) { delete this.state.recipes[id]; this.emit(); this.w(this.fs.deleteDoc(this.fs.doc(this.recipesCol, id))); }
+  async putMeal(m) {
+    const data = clean(m); this.state.meals[m.id] = { ...(this.state.meals[m.id] || {}), ...data }; this.emit();
+    this.w(this.fs.setDoc(this.fs.doc(this.mealsCol, m.id), data, { merge: true }));
+  }
+  async deleteMeal(id) { delete this.state.meals[id]; this.emit(); this.w(this.fs.deleteDoc(this.fs.doc(this.mealsCol, id))); }
+  async setMeta(key, value) { this.state.meta[key] = value; this.emit(); this.w(this.fs.updateDoc(this.metaRef, new this.fs.FieldPath(key), value)); }
 
   // Lokale Daten beim ersten Verbinden hochladen
   async importLocal(local) {
