@@ -115,4 +115,12 @@ s = await run(); assert.equal(s.imported, 0);
 Object.assign(g.C('nadja@example.com').get(imp.id), { summary: 'Oma besuchen', updated: g.stamp() });
 s = await run(); assert.ok(![...db.docs.values()].some(d => d.src === 'import'), 'ohne Tag wieder entfernt');
 
+// Geburtstage bekommen eigene Erinnerungen, normale Termine nicht
+{
+  const b = toGoogle({ id: 'b1', kind: 'birthday', title: 'Geburtstag Oma', who: [], start: '1955-03-12', end: '1955-03-12', repeat: 'YEARLY' });
+  assert.deepEqual(b.reminders.overrides.map(o => o.minutes), [9540, 360]);
+  assert.deepEqual(b.start, { date: '1955-03-12' }); assert.equal(b.recurrence[0], 'RRULE:FREQ=YEARLY');
+  assert.equal(toGoogle({ id: 'x', title: 'Turnen', start: '2026-12-20T10:00', end: '2026-12-20T11:00' }).reminders, undefined);
+}
+
 console.log('Alle Kalender-Sync-Tests bestanden ✔');
