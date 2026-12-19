@@ -1,0 +1,37 @@
+name: Kalender mit Google synchronisieren
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # alle 10 Minuten (GitHub startet geplante Läufe teils mit Verzögerung)
+  workflow_dispatch:
+concurrency:
+  group: calendar-sync
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+      HOUSEHOLD_ID: ${{ secrets.HOUSEHOLD_ID }}
+      GCAL_FAMILY_ID: ${{ secrets.GCAL_FAMILY_ID }}
+      GCAL_IMPORTS: ${{ secrets.GCAL_IMPORTS }}
+    steps:
+      - name: Eingerichtet?
+        id: check
+        run: |
+          if [ -z "$GOOGLE_SERVICE_ACCOUNT" ] || [ -z "$HOUSEHOLD_ID" ] || [ -z "$GCAL_FAMILY_ID" ]; then
+            echo "Secrets fehlen – Kalender-Sync ist noch nicht eingerichtet (siehe KALENDER.md)."; echo "ready=false" >> "$GITHUB_OUTPUT"
+          else echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/calendar-sync/package-lock.json
+      - if: steps.check.outputs.ready == 'true'
+        working-directory: scripts/calendar-sync
+        run: npm ci --no-audit --no-fund && node test.mjs && node main.mjs

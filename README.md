@@ -1,4 +1,4 @@
-# Einkaufsliste (Family-App, Teil 1)
+# Familien-App: Einkaufsliste & Familienkalender
 
 Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf mehreren Geräten.
 
@@ -10,6 +10,10 @@ Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf meh
 - **Angebote:** täglich aktualisiert (GitHub Action, Daten von marktguru), Hinweis + Badge wenn eure häufigen Artikel im Angebot sind; 🏷️ direkt an den Kacheln
 - **Kundenkarten:** Links zu den Händler-Apps und Screenshot des eigenen Kundenkarten-Codes (offline)
 - **Offline:** App-Dateien per Service Worker, Listen über den Offline-Cache von Firestore; Änderungen werden nachsynchronisiert
+
+## Familienkalender
+
+Gemeinsamer Kalender für Nadja, Marian und Valentin mit Zwei-Wege-Sync zu Google Kalender. Funktionen und Einrichtung: siehe [KALENDER.md](KALENDER.md).
 
 ## Einrichtung
 
@@ -32,4 +36,6 @@ Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf meh
 | `store.js` | Speicherung lokal oder über Firestore |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline & Installation |
 | `scripts/fetch-offers.mjs`, `.github/workflows/offers.yml`, `offers-config.json` | Angebote |
+| `calendar.js`, `calendar-core.js` | Familienkalender (Oberfläche, Wiederholungen, Schnelleingabe) |
+| `scripts/calendar-sync/`, `.github/workflows/calendar-sync.yml` | Google-Kalender-Sync (GitHub Action) |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |

@@ -1,0 +1,11 @@
+{
+  "name": "calendar-sync",
+  "private": true,
+  "type": "module",
+  "description": "Zwei-Wege-Sync Familienkalender (Firestore) <-> Google Kalender, läuft als GitHub Action",
+  "scripts": { "sync": "node main.mjs", "test": "node test.mjs" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "google-auth-library": "^9.15.0"
+  }
+}
