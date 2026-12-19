@@ -1,11 +1,13 @@
 import { CATEGORIES, LISTS, CATALOG, defaultSuggestions, norm, guessCategory, emojiFor, catalogEntry } from './catalog.js';
 import { createStore, newId, householdId, setHouseholdId } from './store.js';
 import { renderCalendar, calendarTabs } from './calendar.js';
+import { renderRecipes, recipeTabs } from './recipes.js';
 
 // Bereiche der Familien-App. Einträge mit href öffnen eine eigene Seite.
 const MODULES = [
   { id: 'einkauf', icon: '🛒', name: 'Einkauf' },
   { id: 'kalender', icon: '📅', name: 'Kalender' },
+  { id: 'rezepte', icon: '🍳', name: 'Rezepte' },
   { id: 'haushalt', icon: '💶', name: 'Haushalt', href: 'haushalt.html' },
 ];
 let mod = localStorage.getItem('ekl-module') || 'einkauf';
@@ -30,7 +32,7 @@ const euro = (n) => n == null ? '' : n.toLocaleString('de-DE', { style: 'currenc
 const fmtDate = (s) => { try { return new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); } catch { return ''; } };
 
 // ---------- Zustand ----------
-let store; let S = { items: {}, events: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
+let store; let S = { items: {}, events: {}, recipes: {}, meals: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
 let tab = localStorage.getItem('ekl-tab') || 'discounter';
 let query = ''; let inputFocused = false; let showDone = false;
 let offers = null; let offerFilter = 'alle'; let offerSearch = '';
@@ -102,24 +104,29 @@ const fmtQty = (it) => {
   return it.unit ? `${n} ${it.unit}` : `${n}×`;
 };
 
-async function addToList(list, raw) {
-  const { name, qty, unit } = parseInput(raw); if (!name) return;
+// Mehrere Artikel auf einmal (z. B. Zutaten aus Rezepten): [{ name, qty, unit, note }]
+async function addItems(list, items) {
+  for (const it of items) await addToList(list, it, { quiet: true });
+}
+
+async function addToList(list, raw, { quiet = false } = {}) {
+  const parsed = typeof raw === 'string' ? parseInput(raw) : { ...raw, name: catalogEntry(raw.name)?.name || raw.name };
+  const { name, qty, unit } = parsed; const note = parsed.note || ''; if (!name) return;
   const existing = itemsOf(list).find(i => norm(i.name) === norm(name));
   if (existing && !existing.done) {
     // schon auf der Liste: Menge erhöhen statt doppelt eintragen
     const sameUnit = (existing.unit || '') === unit;
     const nq = sameUnit ? (existing.qty || 1) + (qty || 1) : (qty || existing.qty || 1);
-    await store.updateItem(existing.id, { qty: nq, unit: sameUnit ? existing.unit || '' : unit });
-    toast(`${name}: ${fmtQty({ qty: nq, unit }) || nq + '×'}`);
+    await store.updateItem(existing.id, { qty: nq, unit: sameUnit ? existing.unit || '' : unit, ...(note ? { note: [existing.note, note].filter(Boolean).join(' + ') } : {}) });
+    if (!quiet) toast(`${name}: ${fmtQty({ qty: nq, unit }) || nq + '×'}`);
     return;
   }
-  if (existing) await store.updateItem(existing.id, { done: false, doneAt: null, qty: qty || 1, unit, by: me() });
+  if (existing) await store.updateItem(existing.id, { done: false, doneAt: null, qty: qty || 1, unit, note, by: me() });
   else {
     const cat = guessCategory(name, S.meta.learned);
-    await store.addItem({ id: newId(), list, name, qty: qty || 1, unit, note: '', cat, done: false, by: me(), createdAt: Date.now() });
+    await store.addItem({ id: newId(), list, name, qty: qty || 1, unit, note, cat, done: false, by: me(), createdAt: Date.now() });
   }
-  store.bumpStat(list, name).catch(console.error);
-  toast(`${name} hinzugefügt`);
+  if (!quiet) { store.bumpStat(list, name).catch(console.error); toast(`${name} hinzugefügt`); }
 }
 
 // ---------- Angebote ----------
@@ -185,8 +192,8 @@ function renderModules() {
 
 function renderTabs() {
   const nav = $('#tabbar'); nav.replaceChildren();
-  if (mod === 'kalender') {
-    for (const t of calendarTabs(calCtx())) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
+  if (mod === 'kalender' || mod === 'rezepte') {
+    for (const t of (mod === 'kalender' ? calendarTabs(calCtx()) : recipeTabs(rzCtx()))) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
       h('span', { class: 'tab-icon' }, t.icon), h('span', { class: 'tab-label' }, t.name)));
     return;
   }
@@ -392,9 +399,12 @@ function render() {
   sub.textContent = store?.mode === 'cloud' ? `☁️ gemeinsam · ${store.status}` : '📱 nur dieses Gerät';
   renderModules();
   if (mod === 'kalender') renderCalendar(calCtx());
+  else if (mod === 'rezepte') renderRecipes(rzCtx());
   else if (tab === 'angebote') renderOffers(); else renderList(LISTS[tab] ? tab : 'discounter');
   renderTabs();
 }
+const rzCtx = () => ({ h, $, S, store: store || { putRecipe() { toast('Einen Moment, lädt noch…'); }, deleteRecipe() {}, putMeal() { toast('Einen Moment, lädt noch…'); }, deleteMeal() {}, setMeta() {} },
+  toast, openSheet, closeSheet, me, newId, render, LISTS, addItems });
 const calCtx = () => ({ h, $, S, store: store || { putEvent() { toast('Einen Moment, lädt noch…'); }, deleteEvent() {} }, toast, openSheet, closeSheet, me, newId, render });
 
 // ---------- Sheet / Einstellungen ----------
@@ -460,7 +470,7 @@ $('#btnSettings').addEventListener('click', openSettings);
     const active = document.activeElement;
     if (active && active.id === 'addInput' && tab !== 'angebote' && mod === 'einkauf') { renderTabs(); rerenderItemsOnly(); }
     else if (active?.hasAttribute?.('data-keep')) { renderTabs(); }
-    else if (!$('#sheet').classList.contains('hidden') && active?.closest?.('#sheet') && /INPUT|SELECT/.test(active.tagName)) { renderTabs(); }
+    else if (!$('#sheet').classList.contains('hidden') && active?.closest?.('#sheet') && /INPUT|SELECT|TEXTAREA/.test(active.tagName)) { renderTabs(); }
     else render();
   });
   loadOffers();

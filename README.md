@@ -39,3 +39,7 @@ Gemeinsamer Kalender für Nadja, Marian und Valentin mit Zwei-Wege-Sync zu Googl
 | `calendar.js`, `calendar-core.js` | Familienkalender (Oberfläche, Wiederholungen, Schnelleingabe) |
 | `scripts/calendar-sync/`, `.github/workflows/calendar-sync.yml` | Google-Kalender-Sync (GitHub Action) |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |
+
+## Rezepte & Wochenplan
+
+Rezepte importieren (Chefkoch, Instagram, Notion, Foto), Kochmodus mit Timern, Meal Prep und KI-Wochenplan. Einrichtung und Details: [REZEPTE.md](REZEPTE.md).
