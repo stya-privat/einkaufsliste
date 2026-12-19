@@ -39,3 +39,13 @@ Gemeinsamer Kalender für Nadja, Marian und Valentin mit Zwei-Wege-Sync zu Googl
 | `calendar.js`, `calendar-core.js` | Familienkalender (Oberfläche, Wiederholungen, Schnelleingabe) |
 | `scripts/calendar-sync/`, `.github/workflows/calendar-sync.yml` | Google-Kalender-Sync (GitHub Action) |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |
+
+## Familie: Pinnwand, Geburtstage, Geschenke
+
+Bereich „🏠 Familie“ (`family.js`):
+
+- **Pinnwand**: Notizen füreinander (Farbe, „für“ Nadja/Marian/Valentin, anpinnen, „anzeigen bis“, ❤️). Oben eine Heute-Karte mit Terminen und anstehenden Geburtstagen. Neue Notizen der anderen sind als „neu“ markiert und zählen im Umschalter.
+- **Geburtstage**: Schnelleingabe „Oma Gisela 12.3.1955“. Jeder Geburtstag ist ein jährlicher Termin im Familienkalender (`kind: 'birthday'`) und geht damit auch zu Google Kalender, mit Erinnerung 7 Tage (9 Uhr) und 1 Tag vorher (18 Uhr).
+- **Geschenke**: Ideen pro Person mit Status 💡 Idee → 🛍️ Gekauft → 🎁 Verschenkt, Preis, Link, Anlass (Geburtstag/Weihnachten). Bleiben in der App, nicht in Google.
+
+Firestore: Pinnwand unter `households/{hid}/notes` – dafür die Regeln aus `firestore.rules` neu veröffentlichen.

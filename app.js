@@ -1,11 +1,13 @@
 import { CATEGORIES, LISTS, CATALOG, defaultSuggestions, norm, guessCategory, emojiFor, catalogEntry } from './catalog.js';
 import { createStore, newId, householdId, setHouseholdId } from './store.js';
 import { renderCalendar, calendarTabs } from './calendar.js';
+import { renderFamily, familyTabs, familyBadge, editBirthday } from './family.js';
 
 // Bereiche der Familien-App. Einträge mit href öffnen eine eigene Seite.
 const MODULES = [
   { id: 'einkauf', icon: '🛒', name: 'Einkauf' },
   { id: 'kalender', icon: '📅', name: 'Kalender' },
+  { id: 'familie', icon: '🏠', name: 'Familie', badge: () => familyBadge(S, me()) },
   { id: 'haushalt', icon: '💶', name: 'Haushalt', href: 'haushalt.html' },
 ];
 let mod = localStorage.getItem('ekl-module') || 'einkauf';
@@ -30,7 +32,7 @@ const euro = (n) => n == null ? '' : n.toLocaleString('de-DE', { style: 'currenc
 const fmtDate = (s) => { try { return new Date(s).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); } catch { return ''; } };
 
 // ---------- Zustand ----------
-let store; let S = { items: {}, events: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
+let store; let S = { items: {}, events: {}, notes: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
 let tab = localStorage.getItem('ekl-tab') || 'discounter';
 let query = ''; let inputFocused = false; let showDone = false;
 let offers = null; let offerFilter = 'alle'; let offerSearch = '';
@@ -178,16 +180,17 @@ function renderModules() {
   for (const m of MODULES) {
     nav.append(m.href
       ? h('a', { class: 'mod', href: m.href }, m.icon, ' ', m.name)
-      : h('button', { class: 'mod' + (mod === m.id ? ' active' : ''), onclick: () => { if (mod === m.id) return; mod = m.id; localStorage.setItem('ekl-module', mod); render(); window.scrollTo(0, 0); } }, m.icon, ' ', m.name));
+      : h('button', { class: 'mod' + (mod === m.id ? ' active' : ''), onclick: () => { if (mod === m.id) return; mod = m.id; localStorage.setItem('ekl-module', mod); render(); window.scrollTo(0, 0); } }, m.icon, ' ', m.name,
+        m.badge && mod !== m.id && m.badge() ? h('span', { class: 'mod-badge' }, m.badge()) : null));
   }
   $('#btnCards').classList.toggle('hidden', mod !== 'einkauf');
 }
 
 function renderTabs() {
   const nav = $('#tabbar'); nav.replaceChildren();
-  if (mod === 'kalender') {
-    for (const t of calendarTabs(calCtx())) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
-      h('span', { class: 'tab-icon' }, t.icon), h('span', { class: 'tab-label' }, t.name)));
+  if (mod === 'kalender' || mod === 'familie') {
+    for (const t of (mod === 'kalender' ? calendarTabs : familyTabs)(calCtx())) nav.append(h('button', { class: 'tab' + (t.active ? ' active' : ''), onclick: t.onclick },
+      h('span', { class: 'tab-icon' }, t.icon, t.badge ? h('span', { class: 'badge' + (t.hot ? ' hot' : '') }, t.badge) : null), h('span', { class: 'tab-label' }, t.name)));
     return;
   }
   const tabs = [...Object.entries(LISTS).map(([id, l]) => ({ id, icon: l.icon, name: l.name, badge: itemsOf(id).filter(i => !i.done).length })),
@@ -392,10 +395,11 @@ function render() {
   sub.textContent = store?.mode === 'cloud' ? `☁️ gemeinsam · ${store.status}` : '📱 nur dieses Gerät';
   renderModules();
   if (mod === 'kalender') renderCalendar(calCtx());
+  else if (mod === 'familie') renderFamily(calCtx());
   else if (tab === 'angebote') renderOffers(); else renderList(LISTS[tab] ? tab : 'discounter');
   renderTabs();
 }
-const calCtx = () => ({ h, $, S, store: store || { putEvent() { toast('Einen Moment, lädt noch…'); }, deleteEvent() {} }, toast, openSheet, closeSheet, me, newId, render });
+const calCtx = () => ({ h, $, S, store: store || { putEvent() { toast('Einen Moment, lädt noch…'); }, deleteEvent() {}, putNote() { toast('Einen Moment, lädt noch…'); }, deleteNote() {} }, toast, openSheet, closeSheet, me, newId, render, openBirthday: (ev) => editBirthday(calCtx(), ev) });
 
 // ---------- Sheet / Einstellungen ----------
 function openSheet(content) { $('#sheetBody').replaceChildren(content); $('#sheet').classList.remove('hidden'); }
@@ -460,7 +464,7 @@ $('#btnSettings').addEventListener('click', openSettings);
     const active = document.activeElement;
     if (active && active.id === 'addInput' && tab !== 'angebote' && mod === 'einkauf') { renderTabs(); rerenderItemsOnly(); }
     else if (active?.hasAttribute?.('data-keep')) { renderTabs(); }
-    else if (!$('#sheet').classList.contains('hidden') && active?.closest?.('#sheet') && /INPUT|SELECT/.test(active.tagName)) { renderTabs(); }
+    else if (!$('#sheet').classList.contains('hidden') && active?.closest?.('#sheet') && /INPUT|SELECT|TEXTAREA/.test(active.tagName)) { renderTabs(); }
     else render();
   });
   loadOffers();

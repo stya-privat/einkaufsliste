@@ -79,10 +79,10 @@ export function calendarTabs(ctx) {
 
 function eventRow(ctx, o) {
   const { h } = ctx; const ev = o.ev;
-  return h('button', { class: 'ev', style: `--ec:${evColor(ev)}`, onclick: () => editEvent(ctx, ev, o.date) },
+  return h('button', { class: 'ev', style: `--ec:${evColor(ev)}`, onclick: () => ev.kind === 'birthday' && ctx.openBirthday ? ctx.openBirthday(ev) : editEvent(ctx, ev, o.date) },
     h('span', { class: 'ev-time' }, fmtTime(o)),
     h('span', { class: 'ev-main' },
-      h('span', { class: 'ev-title' }, ev.repeat === 'YEARLY' && /geburtstag|bday|🎂/i.test(ev.title) ? '🎂 ' : '', ev.title || '(ohne Titel)', ev.repeat ? h('span', { class: 'muted' }, ' 🔁') : null),
+      h('span', { class: 'ev-title' }, ev.repeat === 'YEARLY' && /geburtstag|bday|🎂/i.test(ev.title) ? '🎂 ' : '', ev.title || '(ohne Titel)', ev.bday?.year ? h('span', { class: 'muted' }, ` (wird ${parseYmd(o.date).getFullYear() - ev.bday.year})`) : null, ev.repeat ? h('span', { class: 'muted' }, ' 🔁') : null),
       ev.location ? h('span', { class: 'ev-sub' }, '📍 ', ev.location) : null,
       ev.src === 'import' ? h('span', { class: 'ev-sub' }, '📥 ', ev.srcLabel || 'Google') : null),
     h('span', { class: 'ev-who' }, ...(isFamily(ev.who)
