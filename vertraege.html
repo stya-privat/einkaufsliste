@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verträge & Fristen</title>
+  <meta name="theme-color" content="#7048e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Familie">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="vertraege/vertraege.css">
+  <script src="config.js"></script>
+</head>
+<body class="contracts">
+  <nav class="modules" id="modules" aria-label="Bereiche"></nav>
+  <header class="top">
+    <div class="title">
+      <h1 id="title">Verträge</h1>
+      <div id="subtitle" class="muted small"></div>
+    </div>
+    <button id="btnAdd" class="icon-btn" aria-label="Neu">➕</button>
+    <button id="btnSettings" class="icon-btn" aria-label="Einstellungen">⚙️</button>
+  </header>
+
+  <main id="view"><div class="empty muted">Lade…</div></main>
+
+  <nav class="tabbar" id="tabbar"></nav>
+
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel"><div id="sheetBody"></div></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="vertraege/app.js"></script>
+</body>
+</html>

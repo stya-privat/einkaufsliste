@@ -11,6 +11,17 @@ Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf meh
 - **Kundenkarten:** Links zu den Händler-Apps und Screenshot des eigenen Kundenkarten-Codes (offline)
 - **Offline:** App-Dateien per Service Worker, Listen über den Offline-Cache von Firestore; Änderungen werden nachsynchronisiert
 
+## Verträge & Fristen (`vertraege.html`, 📑 oben in der Einkaufsliste)
+
+- **Verträge:** Versicherungen, Strom/Gas, Handy/Internet, Abos, Mitgliedschaften … mit Betrag, Zahlungsintervall, Konto, Laufzeit und Kündigungsfrist. Vorlagen mit typischen Fristen.
+- **Kündigungsfrist automatisch berechnet:** aus Vertragsbeginn + Mindestlaufzeit (oder aktuellem Laufzeitende), Verlängerung und Frist. „👍 Behalten“ schiebt die Erinnerung auf die nächste Laufzeit, „✂️ Gekündigt“ merkt das Vertragsende.
+- **Fristen:** TÜV, Ausweise, Steuererklärung, Zahnarzt … einmalig oder wiederkehrend; „Erledigt“ setzt die nächste Fälligkeit.
+- **Anstehend:** was jetzt zu tun ist (je nach Vorlauf), Zahl am App-Symbol, Export aller Fristen als Kalenderdatei (.ics) mit Erinnerungen.
+- **Fixkosten:** pro Monat/Jahr, nach Bereich, Konto und Person, Preiserhöhungen werden mitgeschrieben.
+- **Kündigungsschreiben:** Vorlage mit Vertragsnummer und Termin, kopieren oder als E-Mail.
+- Daten liegen unter `households/{Haushalts-Code}/contracts` (gleicher Code wie die Einkaufsliste). Nach dem Update die Regeln aus `firestore.rules` neu veröffentlichen.
+- Tests der Fristberechnung: `node vertraege/logic.test.mjs`
+
 ## Einrichtung
 
 1. **Hosting:** Repo auf GitHub (öffentlich), *Settings → Pages → Deploy from branch → main / root*.
@@ -32,4 +43,5 @@ Web-App für iPhone (zum Home-Bildschirm hinzufügen), gemeinsam nutzbar auf meh
 | `store.js` | Speicherung lokal oder über Firestore |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline & Installation |
 | `scripts/fetch-offers.mjs`, `.github/workflows/offers.yml`, `offers-config.json` | Angebote |
+| `vertraege.html`, `vertraege/` | Verträge & Fristen (Logik in `logic.js`) |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |
