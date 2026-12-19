@@ -35,6 +35,9 @@ Daten liegen in Firestore unter `households/{hid}/valentin`, Termine ganz normal
 - **Kündigungsschreiben:** Vorlage mit Vertragsnummer und Termin, kopieren oder als E-Mail.
 - Daten liegen unter `households/{Haushalts-Code}/contracts` (gleicher Code wie die Einkaufsliste). Nach dem Update die Regeln aus `firestore.rules` neu veröffentlichen.
 - Tests der Fristberechnung: `node vertraege/logic.test.mjs`
+## Dokumente
+
+Private Unterlagen aus der Familien-Dropbox, wichtige Dokumente griffbereit und offline: siehe [DOKUMENTE.md](DOKUMENTE.md) (Einrichtung der Dropbox-App).
 
 ## Einrichtung
 
@@ -61,6 +64,7 @@ Daten liegen in Firestore unter `households/{hid}/valentin`, Termine ganz normal
 | `scripts/calendar-sync/`, `.github/workflows/calendar-sync.yml` | Google-Kalender-Sync (GitHub Action) |
 | `valentin.js`, `valentin-core.js` | Valentin-Bereich (Oberfläche bzw. Vorsorge-Fahrplan) |
 | `vertraege.html`, `vertraege/` | Verträge & Fristen (Logik in `logic.js`) |
+| `dokumente.html`, `docs/` | Dokumente aus Dropbox (Anleitung `DOKUMENTE.md`, Tests `node --test docs/test/logic.test.mjs`) |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |
 
 ## Familie: Pinnwand, Geburtstage, Geschenke
