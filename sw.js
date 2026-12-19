@@ -1,8 +1,9 @@
 // Service Worker: App-Dateien offline verfügbar halten.
-const VERSION = 'v2';
+const VERSION = 'v3-haushalt';
 const CORE = [
   './', 'index.html', 'styles.css', 'app.js', 'catalog.js', 'store.js', 'config.js', 'manifest.webmanifest',
   'vendor/firebase-app.js', 'vendor/firebase-auth.js', 'vendor/firebase-firestore.js',
+  'haushalt.html', 'finance/finance.css', 'finance/app.js', 'finance/store.js', 'finance/data.js', 'finance/categorize.js', 'finance/importers.js', 'finance/logic.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 
