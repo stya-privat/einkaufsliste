@@ -1,0 +1,127 @@
+// Startsammlung: bewährte Rezepte für die Kenwood Cooking Chef XL (eiweißreich, Meal-Prep-tauglich).
+// Grundlage sind Rezepte aus der Kenwood-Rezeptwelt (offiziell bzw. von Nutzern), in eigenen Worten,
+// teils angepasst (mehr Fleisch, Hülsenfrüchte optional). Quelle steht jeweils dabei.
+const CC = 'Koch-Rührelement';
+const st = (text, machine, timerMinutes = null) => ({ text, machine, ...(timerMinutes ? { timerMinutes } : {}) });
+const SETUP = 'Koch-Rührelement mit Rühr-Clip einsetzen, Maschinenkopf hochklappen und Hitzeschild aufsetzen.';
+
+export const COOKING_CHEF_START = [
+  {
+    title: 'Chili con Carne', servings: 6, totalMinutes: 60, prepMinutes: 15, protein: 38, mealPrep: true, keepsDays: 4, freezable: true,
+    tags: ['Rind', 'Hackfleisch', 'Cooking Chef'],
+    source: 'https://recipeapp.kenwoodworld.com/14840-chili-con-carne',
+    notes: 'Original (Kenwood) für 8 Portionen mit 230 g Kidneybohnen. Die Bohnen sind hier optional, ohne sie bleibt mehr Platz für Fleisch. Hält gut 4 Tage, lässt sich einfrieren.',
+    ingredients: ['1 kg Rinderhack', '1 Zwiebel', '2 rote Paprika', '1 Knoblauchzehe', '½ rote Chili', '1 EL Olivenöl', '2 EL Tomatenmark', '2 TL Chipotle-Paste', '2 TL Kreuzkümmel, gemahlen', '2 TL Koriander, gemahlen', '2 TL Oregano, getrocknet', '2 TL Paprika, geräuchert', '1 TL Chilipulver', '800 g Tomaten (Dose)', '200 ml Rinderbrühe', '1 TL Zucker', '15 g Koriander, frisch', 'Salz und Pfeffer', '230 g Kidneybohnen (optional)'],
+    steps: [
+      st(SETUP + ' Öl in die Schüssel geben.', `${CC} · Rührstufe 1 · 120 °C · 1 Min.`, 1),
+      st('Zwiebel, Paprika, Knoblauch und Chili fein gewürfelt dazugeben und andünsten.', `${CC} · Rührstufe 1 · 120 °C · 5 Min.`, 5),
+      st('Hackfleisch, Tomatenmark, Chipotle-Paste und alle Gewürze dazugeben und krümelig anbraten.', `${CC} · Rührstufe 3 · 120 °C · 7 Min.`, 7),
+      st('Tomaten, Brühe und Zucker dazu, Spritzschutz aufsetzen und aufkochen.', `${CC} · Rührstufe 1 · 120 °C · 5 Min.`, 5),
+      st('Mit Spritzschutz köcheln lassen.', `${CC} · Rührstufe 1 · 98 °C · 20 Min.`, 20),
+      st('Wer mag, jetzt die Bohnen dazugeben und weiter köcheln.', `${CC} · Rührstufe 1 · 98 °C · 10 Min.`, 10),
+      st('Frischen Koriander unterrühren, abschmecken und servieren.', `${CC} · Rührstufe 1 · 30 Sek.`),
+    ],
+  },
+  {
+    title: 'Boeuf Stroganoff (alles in einem)', servings: 4, totalMinutes: 50, prepMinutes: 10, protein: 38, mealPrep: true, keepsDays: 3, freezable: false,
+    tags: ['Rind', 'Schnell', 'Cooking Chef'],
+    source: 'https://recipeapp.kenwoodworld.com/23481-boeuf-stroganoff',
+    notes: 'Alles kommt auf einmal in die Schüssel, die Maschine macht den Rest. Dazu Reis, Nudeln oder Kartoffelpüree.',
+    ingredients: ['600 g Rindfleisch, in Streifen', '1 Knoblauchzehe', '200 g Champignons', '150 g Zwiebeln', '300 g Karotten', '1 EL Speisestärke', '1 EL Wasser', '1 EL Paprikapulver', '1 EL Butter', '400 ml Rinderbrühe', '200 ml Sahne', 'Salz und Pfeffer'],
+    steps: [
+      st('Speisestärke mit Wasser in einer kleinen Schale glatt rühren.'),
+      st(SETUP + ' Fleisch, Paprikapulver, Butter, Knoblauch, Brühe, Pilze, Zwiebeln, Karotten, Sahne, Salz, Pfeffer und die Stärke in die Schüssel geben.'),
+      st('Mit Spritzschutz kurz scharf anheizen.', `${CC} · Rührstufe 3 · 140 °C · 2 Min.`, 2),
+      st('Mit Spritzschutz schmoren, bis das Fleisch zart ist. Abschmecken und servieren.', `${CC} · Rührstufe 4 · 103 °C · 40 Min.`, 40),
+    ],
+  },
+  {
+    title: 'Szegediner Gulasch', servings: 6, totalMinutes: 130, prepMinutes: 20, protein: 31, mealPrep: true, keepsDays: 4, freezable: true,
+    tags: ['Schwein', 'Gulasch', 'Cooking Chef'],
+    source: 'https://recipeapp.kenwoodworld.com/16842-szegediner-goulash',
+    notes: 'Schmeckt am zweiten Tag noch besser. Ideal zum Vorkochen am Wochenende.',
+    ingredients: ['750 g Schweineschulter, gewürfelt', '2 EL Öl', '1 EL Paprikapulver, edelsüß', '1 EL Paprikapulver, geräuchert', '3 EL Tomatenmark', '50 g Butter', '300 g Zwiebeln', '2 Knoblauchzehen', '2 EL ungarisches Paprikapulver', '2 Lorbeerblätter', '1 TL Kümmel', '1 l Rinderbrühe', '100 g Kartoffeln, fein gerieben', '400 g Sauerkraut', '200 g Crème fraîche', '1 EL Speisestärke', 'Salz, Pfeffer, Cayennepfeffer'],
+    steps: [
+      st(SETUP + ' Öl in die Schüssel geben und mit Spritzschutz erhitzen.', `${CC} · Rührstufe 1 · 130 °C · 1 Min.`, 1),
+      st('Paprikapulver, die Hälfte des Tomatenmarks und das Fleisch dazugeben und anbraten.', `${CC} · Rührstufe 1 · 130 °C · 7 Min.`, 7),
+      st('Fleisch mit einer Schaumkelle herausnehmen und beiseitestellen.'),
+      st('Butter in die Schüssel geben und schmelzen.', `${CC} · Rührstufe 1 · 120 °C · 1 Min.`, 1),
+      st('Zwiebeln, Knoblauch, ungarisches Paprikapulver und restliches Tomatenmark dazugeben und weich dünsten.', `${CC} · Rührstufe 1 · 120 °C · 10 Min.`, 10),
+      st('Fleisch zurück in die Schüssel, Lorbeer, Kümmel, Brühe und Kartoffel dazugeben. Mit Spritzschutz schmoren, bis das Fleisch zart ist.', `${CC} · Rührstufe 3 · 98 °C · 1 Std. 40 Min.`, 100),
+      st('Sauerkraut und Crème fraîche dazugeben, mit Salz, Pfeffer und Cayenne würzen und unterrühren.', `${CC} · Stufe Min · 2 Min.`, 2),
+      st('Speisestärke mit etwas Wasser glatt rühren, dazugeben und binden lassen.', `${CC} · Rührstufe 1 · 105 °C · 5 Min.`, 5),
+    ],
+  },
+  {
+    title: 'Hähnchen-Süßkartoffel-Kokos-Curry', servings: 4, totalMinutes: 55, prepMinutes: 15, protein: 34, mealPrep: true, keepsDays: 3, freezable: true,
+    tags: ['Hähnchen', 'Curry', 'Cooking Chef'],
+    source: 'https://www.kenwoodworld.com/de-de/recipe/chicken%2C-sweet-potato-and-coconut-curry/r/f00f134f904bee54cd59',
+    notes: 'Original (Kenwood) für 6 Portionen mit 20 g roten Linsen zum Andicken, die kann man weglassen. Für mehr Eiweiß 800 g Hähnchen nehmen.',
+    ingredients: ['600 g Hähnchenschenkel ohne Haut, gewürfelt', '2 EL Öl', '100 g Zwiebeln', '2 Knoblauchzehen', '1 TL Ingwer, gerieben', '2 EL Currypulver', '300 g Süßkartoffeln, gewürfelt', '200 ml Hühnerbrühe', '400 ml Kokosmilch', '100 g Spinat', 'Salz und Pfeffer', '20 g rote Linsen (optional)'],
+    steps: [
+      st('Koch-Rührelement einsetzen, Öl in die Schüssel geben, Spritzschutz aufsetzen und erhitzen.', `${CC} · Rührstufe 1 · 110 °C · 1 Min.`, 1),
+      st('Zwiebeln, Knoblauch, Ingwer und Currypulver dazugeben und anschwitzen, bis es duftet.', `${CC} · Rührstufe 1 · 110 °C · 4 Min.`, 4),
+      st('Hähnchen dazugeben und anbraten, bis es Farbe nimmt.', `${CC} · Rührstufe 2 · 120 °C · 10 Min.`, 10),
+      st('Süßkartoffeln (und Linsen) dazugeben und weich garen.', `${CC} · Rührstufe 1 · 110 °C · 5 Min.`, 5),
+      st('Brühe und Kokosmilch dazugeben und sämig einkochen.', `${CC} · Rührstufe 1 · 105 °C · 20 Min.`, 20),
+      st('Spinat unterrühren, mit Salz und Pfeffer abschmecken. Dazu Reis oder Naan.', `${CC} · Rührstufe 1 · 2 Min.`, 2),
+    ],
+  },
+  {
+    title: 'Schnelle Bolognese', servings: 4, totalMinutes: 35, prepMinutes: 10, protein: 30, mealPrep: true, keepsDays: 3, freezable: true,
+    tags: ['Rind', 'Hackfleisch', 'Schnell', 'Cooking Chef'],
+    source: 'https://recipeapp.kenwoodworld.com/22085-bolognese',
+    notes: 'Rezept einer Nutzerin aus der Kenwood-Rezeptwelt. Doppelte Menge passt in die Schüssel und lässt sich portionsweise einfrieren.',
+    ingredients: ['500 g Rinderhack', '100 g Karotten', '120 g rote Paprika', '140 g Zwiebeln', '1 EL Öl', '2 EL Tomatenmark', '500 ml Wasser', '400 g passierte Tomaten', 'Salz, Pfeffer, Paprikapulver, Curry, Knoblauchpulver'],
+    steps: [
+      st(SETUP + ' Öl, Gemüse (fein gewürfelt) und Hackfleisch in die Schüssel geben und mit Spritzschutz anbraten.', `${CC} · Rührstufe 1 · 140 °C · 5 Min.`, 5),
+      st('Tomatenmark dazugeben und mitrösten.', `${CC} · Rührstufe 1 · 140 °C · 3 Min.`, 3),
+      st('Wasser, Tomaten und Gewürze dazugeben und köcheln.', `${CC} · Rührstufe 2 · 100 °C · 10 Min.`, 10),
+      st('Ohne Rühren ziehen lassen, dann abschmecken.', `Rühren aus · 95 °C · 10 Min.`, 10),
+    ],
+  },
+  {
+    title: 'Ragù mit gemischtem Hack', servings: 4, totalMinutes: 60, prepMinutes: 15, protein: 31, mealPrep: true, keepsDays: 3, freezable: true,
+    tags: ['Hackfleisch', 'Pasta', 'Cooking Chef'],
+    source: 'https://recipeapp.kenwoodworld.com/26100-ragout',
+    notes: 'Rezept einer Nutzerin aus der Kenwood-Rezeptwelt. Statt Marmite geht auch 1 TL Sojasoße. Für Valentin den Wein durch mehr Brühe ersetzen.',
+    ingredients: ['250 g Schweinehack', '250 g Rinderhack', '2 EL Olivenöl', '45 g Staudensellerie', '50 g Karotten', '150 g Zwiebeln', '3 Knoblauchzehen', '1 EL Thymian, frisch', '2 EL Tomatenmark', '200 ml Rotwein', '400 ml Rinderbrühe', '1 EL Marmite', 'Parmesan', 'Pasta'],
+    steps: [
+      st(SETUP + ' Olivenöl in die Schüssel geben und mit Spritzschutz erhitzen.', `${CC} · Rührstufe 1 · 120 °C · 2 Min.`, 2),
+      st('Sellerie, Karotten und Zwiebeln fein gewürfelt dazugeben und dünsten.', `${CC} · Rührstufe 1 · 120 °C · 10 Min.`, 10),
+      st('Hackfleisch dazugeben und anbraten.', `${CC} · Rührstufe 2 · 120 °C · 10 Min.`, 10),
+      st('Knoblauch, Tomatenmark und Thymian dazugeben.', `${CC} · Rührstufe 2 · 120 °C · 1 Min.`, 1),
+      st('Rotwein und Brühe angießen und schmoren.', `${CC} · Rührstufe 3 · 98 °C · 30 Min.`, 30),
+      st('Marmite unterrühren, mit Pasta und Parmesan servieren.', `${CC} · Rührstufe 1 · 98 °C · 2 Min.`, 2),
+    ],
+  },
+  {
+    title: 'Stifado (griechischer Rindfleischtopf)', servings: 6, totalMinutes: 165, prepMinutes: 25, protein: 52, mealPrep: true, keepsDays: 4, freezable: true,
+    tags: ['Rind', 'Schmorgericht', 'Cooking Chef'],
+    source: 'https://kenwood-p1-origin.delonghigroup.com/en/recipe/stifado-%28beef-stew%29/r/7a10c597730e4c79f53e',
+    notes: 'Viel Eiweiß, lange Schmorzeit ohne Aufpassen. Statt Perlzwiebeln gehen Schalotten. Dazu Kartoffelpüree.',
+    ingredients: ['1,5 kg Rinderschulter, in 5-cm-Würfeln', '4 EL Olivenöl', '500 g Perlzwiebeln, geschält', '2 Knoblauchzehen', '2 EL Tomatenmark', '2 Lorbeerblätter', '1 Zimtstange', '6 Nelken', '¼ TL Piment', '1 TL Salz', '½ TL Pfeffer', '600 ml Rotwein', '400 g gehackte Tomaten (Dose)'],
+    steps: [
+      st('Koch-Rührelement mit Rühr-Clip einsetzen. 2 EL Öl erhitzen.', 'Rühren aus · 180 °C · 1 Min.', 1),
+      st('250 g Fleisch anbraten, herausnehmen und den Rest portionsweise genauso anbraten.', `${CC} · Rührstufe 2 · 180 °C · 3 Min. je Portion`, 3),
+      st('Restliches Öl und Perlzwiebeln in die Schüssel geben und glasig dünsten.', `${CC} · Rührstufe 2 · 120 °C · 5 Min.`, 5),
+      st('Knoblauch dazugeben.', `${CC} · Rührstufe 2 · 120 °C · 1 Min.`, 1),
+      st('Tomatenmark, Lorbeer, Zimt, Nelken und Piment dazugeben.', `${CC} · Rührstufe 2 · 120 °C · 2 Min.`, 2),
+      st('Rührelement abnehmen. Fleisch mit Saft, Salz, Pfeffer, Wein und Tomaten dazugeben, bei Bedarf Wasser bis das Fleisch bedeckt ist. Mit dem Kochlöffel umrühren, Spritzschutz aufsetzen und schmoren.', 'Rühren aus · 98 °C · 1 Std. 20 Min.', 80),
+      st('Einmal mit dem Kochlöffel umrühren und weiter schmoren.', 'Rühren aus · 98 °C · 1 Std. 30 Min.', 90),
+      st('15 Minuten ruhen lassen, Lorbeer, Zimt und Nelken entfernen.', '', 15),
+    ],
+  },
+  {
+    title: 'Rotes Thai-Curry mit Hähnchen', servings: 4, totalMinutes: 25, prepMinutes: 5, protein: 32, mealPrep: false, keepsDays: 2, freezable: false,
+    tags: ['Hähnchen', 'Schnell', 'Resteverwertung', 'Cooking Chef'],
+    source: 'https://www.kenwoodworld.com/en-nz/recipe/red-thai-curry-with-leftover-chicken/r/114a4af80d2c325d7169',
+    notes: 'Perfekt für übriges Brathähnchen oder Meal-Prep-Hähnchen. Original mit 350 g Hähnchen, hier etwas mehr für mehr Eiweiß. Dazu Reis.',
+    ingredients: ['500 g gegartes Hähnchen, in 3-cm-Stücken', '1 EL Pflanzenöl', '1 EL rote Currypaste', '1 Kaffirlimettenblatt, getrocknet', '400 ml Kokosmilch', '½ Limette, Saft', '1 EL Fischsoße', '1 TL Zucker', 'Salz und Pfeffer'],
+    steps: [
+      st('Koch-Rührelement einsetzen, Öl und Currypaste in die Schüssel geben und anrösten.', `${CC} · Rührstufe 2 · 110 °C · 2 Min.`, 2),
+      st('Zerbröseltes Limettenblatt und Kokosmilch dazugeben.', `${CC} · Rührstufe 3 · 104 °C · 5 Min.`, 5),
+      st('Hähnchen, Limettensaft, Fischsoße, Zucker, Salz und Pfeffer dazugeben und durchziehen lassen.', `${CC} · Rührstufe 3 · 104 °C · 10 Min.`, 10),
+    ],
+  },
+];

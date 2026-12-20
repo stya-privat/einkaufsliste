@@ -8,3 +8,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "847644144545",
   appId: "1:847644144545:web:2aa0ee475104c02defd1e0"
 };
+
+// Dropbox für den Bereich „Dokumente“: App-Key der eigenen Dropbox-App (öffentlich, kein Geheimnis; siehe DOKUMENTE.md).
+// Leer lassen = App-Key wird einmalig in der App eingegeben.
+window.DROPBOX_APP_KEY = "";

@@ -1,8 +1,13 @@
 // Service Worker: App-Dateien offline verfügbar halten.
-const VERSION = 'v2';
+const VERSION = 'v6';
 const CORE = [
   './', 'index.html', 'styles.css', 'app.js', 'catalog.js', 'store.js', 'config.js', 'manifest.webmanifest',
+  'modules.js', 'calendar.js', 'calendar-core.js', 'family.js', 'valentin.js', 'valentin-core.js',
+  'recipes.js', 'recipes-core.js', 'notion-import.js', 'cookingchef-start.js',
   'vendor/firebase-app.js', 'vendor/firebase-auth.js', 'vendor/firebase-firestore.js',
+  'haushalt.html', 'finance/finance.css', 'finance/app.js', 'finance/store.js', 'finance/data.js', 'finance/categorize.js', 'finance/importers.js', 'finance/logic.js',
+  'vertraege.html', 'vertraege/app.js', 'vertraege/logic.js', 'vertraege/store.js', 'vertraege/vertraege.css',
+  'dokumente.html', 'docs/app.js', 'docs/docs.css', 'docs/dropbox.js', 'docs/logic.js', 'docs/offline.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 

@@ -1,0 +1,12 @@
+name = "familie-rezepte"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Nur die App darf den Dienst aus dem Browser aufrufen
+ALLOWED_ORIGIN = "https://stya-privat.github.io"
+
+# Geheimnisse (nicht hier eintragen, werden von der GitHub Action gesetzt):
+#   ANTHROPIC_API_KEY  – API-Schlüssel von console.anthropic.com
+#   APP_KEY            – frei gewähltes Passwort, das auch in der App eingetragen wird
