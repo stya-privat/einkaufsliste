@@ -113,3 +113,9 @@ node --test docs/test/logic.test.mjs
 | `finance/store.js` | Login und Speicherung (Firestore / lokal) |
 | `scripts/bank-sync.mjs`, `scripts/bank-connect.mjs`, `scripts/lib/` | Bankabruf über Enable Banking |
 | `vendor/` | Firebase SDK 13.5.1 (lokal, damit es offline lädt) |
+
+## Gestaltung
+
+- Farben und Schriften stehen zentral oben in `styles.css` (`:root`): warmes Elfenbein, eine dunkle Akzentfarbe, Messing für Hinweise; im Dunkelmodus Champagner.
+- Schriften liegen lokal in `fonts/` (Cormorant Garamond für Überschriften und Zahlen, Jost für Text, beide SIL Open Font License), damit sie offline funktionieren.
+- `icons.js` ersetzt Emojis in Tab-Leisten, Knöpfen und leeren Zuständen automatisch durch feine Linien-Icons (Lucide, ISC-Lizenz). Neue Module brauchen dafür nichts Eigenes: einfach wie bisher ein Emoji als `icon` angeben; fehlt ein Symbol in der Zuordnung, dort ergänzen.

@@ -26,7 +26,7 @@ export function renderModuleNav(nav, current, { onSelect, badges = {} } = {}) {
       el.href = m.page || 'index.html';
       if (!m.page) el.addEventListener('click', () => localStorage.setItem('ekl-module', m.id));
     } else el.addEventListener('click', () => onSelect(m.id));
-    el.append(m.icon, ' ', m.name);
+    el.append(m.name);
     const b = !active && badges[m.id];
     if (b) { const s = document.createElement('span'); s.className = 'mod-badge'; s.textContent = b; el.append(s); }
     nav.append(el);

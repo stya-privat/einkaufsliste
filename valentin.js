@@ -55,7 +55,6 @@ export function valentinTabs(ctx) {
 export function renderValentin(ctx) {
   const { $, h } = ctx;
   $('#title').textContent = KID.name;
-  document.documentElement.style.setProperty('--accent', KID.color);
   const root = $('#view'); root.replaceChildren();
   if (ctx.store?.kidError) root.append(h('p', { class: 'small note pad kid-warn' }, `⚠️ Valentin-Bereich kann nicht synchronisieren (${ctx.store.kidError}). In Firebase müssen die Regeln aus firestore.rules neu veröffentlicht werden.`));
   if (view === 'vorsorge') renderCare(ctx, root);

@@ -38,7 +38,6 @@ export function recipeEmoji(r) {
 // ---------- Einstieg ----------
 export function renderRecipes(ctx) {
   const { $ } = ctx;
-  document.documentElement.style.setProperty('--accent', ACCENT);
   const root = $('#view'); root.replaceChildren();
   if (openId && ctx.S.recipes?.[openId]) return renderDetail(ctx, root, ctx.S.recipes[openId]);
   openId = null;

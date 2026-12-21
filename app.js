@@ -205,7 +205,6 @@ function renderTabs() {
 function renderList(list) {
   const L = LISTS[list];
   $('#title').textContent = L.name;
-  document.documentElement.style.setProperty('--accent', L.color);
   const view = $('#view'); view.replaceChildren();
 
   // Eingabe
@@ -344,7 +343,6 @@ function offerCard(o, highlight) {
 
 function renderOffers() {
   $('#title').textContent = 'Angebote';
-  document.documentElement.style.setProperty('--accent', '#c92a2a');
   const view = $('#view'); view.replaceChildren();
   if (!offers) { view.append(h('div', { class: 'empty' }, 'Lade Angebote…')); loadOffers(); return; }
   const all = offers.offers || [];
