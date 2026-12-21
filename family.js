@@ -12,12 +12,12 @@ let noteDraft = '';
 let bdayDraft = '';
 
 export const NOTE_COLORS = {
-  gelb: { bg: '#fff3bf', dark: '#5c4d00' },
-  rosa: { bg: '#ffdeeb', dark: '#5f1d3a' },
-  blau: { bg: '#d0ebff', dark: '#0b3a5e' },
-  gruen: { bg: '#d3f9d8', dark: '#1b4d23' },
-  lila: { bg: '#e5dbff', dark: '#3b2a75' },
-  orange: { bg: '#ffe8cc', dark: '#663c00' },
+  gelb: { bg: '#f4edd8', dark: '#53441c' },
+  rosa: { bg: '#f2e2e1', dark: '#5a2d35' },
+  blau: { bg: '#e1e7ed', dark: '#25374a' },
+  gruen: { bg: '#e3e9de', dark: '#2e3f29' },
+  lila: { bg: '#e8e2ec', dark: '#3e2f4a' },
+  orange: { bg: '#f2e5d6', dark: '#583a1d' },
 };
 const STATUS = {
   idee: { icon: '💡', name: 'Idee' },
@@ -101,7 +101,6 @@ export function familyTabs(ctx) {
 
 export function renderFamily(ctx) {
   const { $ } = ctx;
-  document.documentElement.style.setProperty('--accent', ACCENT);
   $('#title').textContent = { pinnwand: 'Pinnwand', geburtstage: 'Geburtstage', geschenke: 'Geschenkideen' }[view] || 'Familie';
   const root = $('#view'); root.replaceChildren();
   if (ctx.store?.famError) root.append(ctx.h('p', { class: 'small note pad' }, `⚠️ Pinnwand kann nicht synchronisieren (${ctx.store.famError}). In Firebase müssen die Regeln aus firestore.rules neu veröffentlicht werden.`));

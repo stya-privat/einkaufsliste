@@ -2,11 +2,11 @@
 // Wird von der App (calendar.js) und vom Google-Sync (scripts/calendar-sync) gemeinsam benutzt.
 
 export const PEOPLE = [
-  { id: 'nadja', name: 'Nadja', color: '#d6336c', gcolor: '4' },     // Google: Flamingo
-  { id: 'marian', name: 'Marian', color: '#1c7ed6', gcolor: '9' },   // Google: Blaubeere
-  { id: 'valentin', name: 'Valentin', color: '#f08c00', gcolor: '6' }, // Google: Mandarine
+  { id: 'nadja', name: 'Nadja', color: '#b0657a', gcolor: '4' },     // Google: Flamingo
+  { id: 'marian', name: 'Marian', color: '#4f6d8a', gcolor: '9' },   // Google: Blaubeere
+  { id: 'valentin', name: 'Valentin', color: '#b98a4a', gcolor: '6' }, // Google: Mandarine
 ];
-export const FAMILY_COLOR = '#7048e8';
+export const FAMILY_COLOR = '#6e5f7e';
 export const FAMILY_GCOLOR = '3'; // Google: Weintraube
 export const personById = (id) => PEOPLE.find(p => p.id === id);
 export const namesOf = (who = []) => who.map(id => personById(id)?.name).filter(Boolean);

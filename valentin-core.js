@@ -2,7 +2,7 @@
 // Reine Logik ohne DOM, damit sie sich leicht testen lässt (scripts/valentin-test.mjs).
 import { ymd, parseYmd, addDays, today, daysBetween } from './calendar-core.js';
 
-export const KID = { id: 'valentin', name: 'Valentin', color: '#f08c00' };
+export const KID = { id: 'valentin', name: 'Valentin', color: '#b98a4a' };
 
 // Alter → Datum. a = { d, w, m } (Tage, Wochen, Monate ab Geburt)
 export function atAge(birth, a = {}) {

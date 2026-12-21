@@ -28,7 +28,6 @@ function ago(ms) {
 export function renderCalendar(ctx) {
   const { h, $, S } = ctx;
   $('#title').textContent = 'Familienkalender';
-  document.documentElement.style.setProperty('--accent', ACCENT);
   const root = $('#view'); root.replaceChildren();
   const events = Object.values(S.events || {}).filter(e => !e.deleted);
 
