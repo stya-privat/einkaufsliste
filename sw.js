@@ -1,5 +1,5 @@
 // Service Worker: App-Dateien offline verfügbar halten.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CORE = [
   './', 'index.html', 'styles.css', 'app.js', 'catalog.js', 'store.js', 'config.js', 'manifest.webmanifest',
   'modules.js', 'icons.js', 'fonts/jost.woff2', 'fonts/cormorant-500.woff2', 'fonts/cormorant-600.woff2', 'fonts/cormorant-500i.woff2', 'calendar.js', 'calendar-core.js', 'family.js', 'valentin.js', 'valentin-core.js',

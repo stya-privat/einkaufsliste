@@ -31,7 +31,7 @@ const fmtDate = (s) => { try { return new Date(s).toLocaleDateString('de-DE', { 
 // ---------- Zustand ----------
 let store; let S = { items: {}, events: {}, notes: {}, kid: {}, recipes: {}, meals: {}, meta: { stats: {}, names: {}, learned: {}, orders: {}, watch: [] } };
 let tab = localStorage.getItem('ekl-tab') || 'discounter';
-let query = ''; let inputFocused = false; let showDone = false; let addMode = false;
+let query = ''; let inputFocused = false; let showDone = false;
 let offers = null; let offerFilter = 'fav'; let offerSearch = '';
 const me = () => localStorage.getItem('ekl-name') || '';
 
@@ -47,14 +47,20 @@ if (join) {
 // ---------- Listen-Logik ----------
 const orderFor = (list) => {
   const o = S.meta.orders?.[list];
-  const base = LISTS[list].order;
+  const base = (LISTS[list] || LISTS.supermarkt).order;
   if (!o) return base;
   return [...o.filter(c => CATEGORIES[c]), ...base.filter(c => !o.includes(c))];
 };
-const itemsOf = (list) => Object.values(S.items).filter(i => i.list === list);
+// Lebensmittel ohne Ladenwahl stehen in 'lebensmittel' und erscheinen bei Aldi & Co. UND Rewe & Co.
+// (ein Eintrag, also einmal abhaken reicht). Mit Ladenwahl stehen sie direkt in 'discounter' bzw. 'supermarkt'.
+const SHARED = 'lebensmittel';
+const FOOD = ['discounter', 'supermarkt'];
+const itemsOf = (view) => Object.values(S.items).filter(i => i.list === view || (FOOD.includes(view) && i.list === SHARED));
+const listsForStats = (view) => FOOD.includes(view) || view === SHARED ? [SHARED, ...FOOD] : [view];
 
 function frequentFor(list, limit = 30) {
-  const st = S.meta.stats?.[list] || {};
+  const st = {};
+  listsForStats(list).forEach(l => Object.entries(S.meta.stats?.[l] || {}).forEach(([k, n]) => { st[k] = (st[k] || 0) + n; }));
   return Object.entries(st).sort((a, b) => b[1] - a[1]).slice(0, limit)
     .map(([k, n]) => ({ name: S.meta.names?.[k] || k, count: n, key: k }));
 }
@@ -66,8 +72,8 @@ function suggestionsFor(list) {
   frequentFor(list).forEach(f => push(f.name, f.count));
   // zuletzt erledigte Artikel
   itemsOf(list).filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).forEach(i => push(i.name));
-  defaultSuggestions(list).forEach(c => push(c.name));
-  return out.slice(0, 24);
+  defaultSuggestions(FOOD.includes(list) ? 'food' : list).forEach(c => push(c.name));
+  return out.slice(0, 32);
 }
 
 function searchMatches(list, q) {
@@ -109,7 +115,8 @@ async function addItems(list, items) {
 async function addToList(list, raw, { quiet = false } = {}) {
   const parsed = typeof raw === 'string' ? parseInput(raw) : { ...raw, name: catalogEntry(raw.name)?.name || raw.name };
   const { name, qty, unit } = parsed; const note = parsed.note || ''; if (!name) return;
-  const existing = itemsOf(list).find(i => norm(i.name) === norm(name));
+  const pool = list === SHARED ? Object.values(S.items).filter(i => i.list === SHARED || FOOD.includes(i.list)) : itemsOf(list);
+  const existing = pool.find(i => norm(i.name) === norm(name) && !i.done) || pool.find(i => norm(i.name) === norm(name));
   if (existing && !existing.done) {
     // schon auf der Liste: Menge erhöhen statt doppelt eintragen
     const sameUnit = (existing.unit || '') === unit;
@@ -118,7 +125,7 @@ async function addToList(list, raw, { quiet = false } = {}) {
     if (!quiet) toast(`${name}: ${fmtQty({ qty: nq, unit }) || nq + '×'}`);
     return;
   }
-  if (existing) await store.updateItem(existing.id, { done: false, doneAt: null, qty: qty || 1, unit, note, by: me() });
+  if (existing) await store.updateItem(existing.id, { done: false, doneAt: null, qty: qty || 1, unit, note, by: me(), list });
   else {
     const cat = guessCategory(name, S.meta.learned);
     await store.addItem({ id: newId(), list, name, qty: qty || 1, unit, note, cat, done: false, by: me(), createdAt: Date.now() });
@@ -210,7 +217,7 @@ function renderTabs() {
   const tabs = [...Object.entries(LISTS).map(([id, l]) => ({ id, icon: l.icon, name: l.name, badge: itemsOf(id).filter(i => !i.done).length })),
     { id: 'angebote', icon: '🏷️', name: 'Angebote', badge: newOfferCount(), hot: true }];
   for (const t of tabs) {
-    nav.append(h('button', { class: 'tab' + (tab === t.id ? ' active' : ''), onclick: () => { tab = t.id; localStorage.setItem('ekl-tab', tab); query = ''; showDone = false; addMode = false; render(); window.scrollTo(0, 0); } },
+    nav.append(h('button', { class: 'tab' + (tab === t.id ? ' active' : ''), onclick: () => { tab = t.id; localStorage.setItem('ekl-tab', tab); query = ''; showDone = false; render(); window.scrollTo(0, 0); } },
       h('span', { class: 'tab-icon' }, t.icon, t.badge ? h('span', { class: 'badge' + (t.hot ? ' hot' : '') }, t.badge > 99 ? '99+' : t.badge) : null),
       h('span', { class: 'tab-label' }, t.name)));
   }
@@ -221,32 +228,15 @@ function renderList(list) {
   $('#title').textContent = L.name;
   const view = $('#view'); view.replaceChildren();
 
-  // Hinzufügen erst nach Tippen auf den Button zeigen, sonst nur die Einkaufsliste
-  if (addMode) {
-    const input = h('input', { id: 'addInput', type: 'text', placeholder: 'Was brauchst du?', autocomplete: 'off', autocorrect: 'off', enterkeyhint: 'done', value: query });
-    input.addEventListener('input', () => { query = input.value; renderSuggest(list); });
-    input.addEventListener('focus', () => { inputFocused = true; renderSuggest(list); });
-    input.addEventListener('blur', () => { inputFocused = false; setTimeout(() => { if (!inputFocused) renderSuggest(list); }, 200); });
-    input.addEventListener('keydown', async (e) => {
-      if (e.key === 'Enter' && input.value.trim()) { const v = input.value; query = ''; input.value = ''; await addToList(list, v); renderSuggest(list); }
-    });
-    const finish = () => { addMode = false; query = ''; render(); window.scrollTo(0, 0); };
-    view.append(h('div', { class: 'add-panel' },
-      h('div', { class: 'add-head' }, h('span', { class: 'muted small' }, 'Artikel hinzufügen'), h('button', { class: 'link', onclick: finish }, 'Fertig')),
-      h('div', { class: 'add-bar' }, h('span', { class: 'add-plus' }, '＋'), input,
-        h('button', { class: 'clear-btn', 'aria-label': 'Leeren', onclick: () => { query = ''; input.value = ''; input.focus(); renderSuggest(list); } }, '✕')),
-      h('div', { id: 'suggest' }),
-      h('button', { class: 'btn primary add-done', onclick: finish }, 'Fertig')));
-  } else {
-    view.append(h('button', { class: 'fab', 'aria-label': 'Artikel hinzufügen', onclick: () => { addMode = true; render(); window.scrollTo(0, 0); setTimeout(() => $('#addInput')?.focus(), 50); } }, '＋'));
-  }
+  // Oben: Hinzufügen-Button, darunter nur die Einkaufsliste. Eingabe & Vorschläge im Pop-up.
+  view.append(h('button', { class: 'add-open', onclick: () => openAddSheet(list) }, h('span', { class: 'add-plus' }, '＋'), 'Artikel hinzufügen'));
 
   // Liste nach Kategorien
   const open = itemsOf(list).filter(i => !i.done);
   const done = itemsOf(list).filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   const onOffer = offerKeysForList(list);
   const box = h('div', { id: 'items' });
-  if (!open.length) box.append(h('div', { class: 'empty' }, h('div', { class: 'empty-icon' }, L.icon), h('div', {}, 'Die Liste ist leer.'), addMode ? null : h('div', { class: 'muted small' }, 'Mit ＋ unten rechts Artikel hinzufügen.')));
+  if (!open.length) box.append(h('div', { class: 'empty' }, h('div', { class: 'empty-icon' }, L.icon), h('div', {}, 'Die Liste ist leer.'), h('div', { class: 'muted small' }, 'Tippe oben auf „Artikel hinzufügen“.')));
   for (const cat of orderFor(list)) {
     const its = open.filter(i => (CATEGORIES[i.cat] ? i.cat : 'sonstiges') === cat).sort((a, b) => a.name.localeCompare(b.name, 'de'));
     if (!its.length) continue;
@@ -267,7 +257,6 @@ function renderList(list) {
     }
   }
   view.append(box);
-  if (addMode) renderSuggest(list);
 }
 
 function itemTile(it, offer) {
@@ -278,6 +267,7 @@ function itemTile(it, offer) {
     fmtQty(it) ? h('span', { class: 'tile-qty' }, fmtQty(it)) : null,
     it.note || it.spec ? h('span', { class: 'tile-spec' }, it.note || it.spec) : null,
     offer ? h('span', { class: 'tile-offer', title: `${offer.retailer}: ${euro(offer.price)}` }, `🏷️ ${euro(offer.price)}`) : null,
+    FOOD.includes(it.list) ? h('span', { class: 'tile-only' }, 'nur hier') : null,
     it.by && it.by !== me() ? h('span', { class: 'tile-by' }, it.by.slice(0, 1).toUpperCase()) : null);
   // Tippen = erledigt, lange drücken = bearbeiten
   tile.addEventListener('pointerdown', () => { long = false; pressT = setTimeout(() => { long = true; editItem(it); }, 500); });
@@ -287,29 +277,44 @@ function itemTile(it, offer) {
   return tile;
 }
 
-function renderSuggest(list) {
-  const box = $('#suggest'); if (!box) return; box.replaceChildren();
-  const q = query.trim();
-  if (q) {
-    const parsed = parseInput(q);
-    const matches = searchMatches(list, parsed.name);
-    const g = h('div', { class: 'chips' });
-    const exact = matches.some(m => norm(m) === norm(parsed.name));
-    if (!exact) g.append(h('button', { class: 'chip add', onmousedown: (e) => e.preventDefault(), onclick: () => doAdd(q) }, `＋ „${parsed.name}“${fmtQty(parsed) ? ' · ' + fmtQty(parsed) : ''}`));
-    matches.forEach(m => g.append(h('button', { class: 'chip', onmousedown: (e) => e.preventDefault(), onclick: () => doAdd(fmtQty(parsed) ? `${fmtQty(parsed).replace('×', '')} ${m}` : m) }, emojiFor(m, guessCategory(m, S.meta.learned)) + ' ' + m)));
+function openAddSheet(view) {
+  const isFood = FOOD.includes(view);
+  let target = isFood ? SHARED : view; let q = '';
+  const where = h('div', { class: 'chips flush' });
+  const drawWhere = () => where.replaceChildren(...[[SHARED, 'Egal wo'], ['discounter', `nur ${LISTS.discounter.name}`], ['supermarkt', `nur ${LISTS.supermarkt.name}`]]
+    .map(([id, label]) => h('button', { class: 'chip' + (target === id ? ' on' : ''), onclick: () => { target = id; drawWhere(); } }, label)));
+  if (isFood) drawWhere();
+  const input = h('input', { id: 'addInput', type: 'text', placeholder: 'Was brauchst du? z. B. 2 Milch', autocomplete: 'off', autocorrect: 'off', enterkeyhint: 'done' });
+  const box = h('div', { class: 'add-sugg' });
+  const add = async (v) => { q = ''; input.value = ''; await addToList(target, v); draw(); };
+  const draw = () => {
+    box.replaceChildren();
+    if (q.trim()) {
+      const parsed = parseInput(q);
+      const matches = searchMatches(view, parsed.name);
+      const g = h('div', { class: 'chips flush' });
+      if (!matches.some(m => norm(m) === norm(parsed.name))) g.append(h('button', { class: 'chip add', onmousedown: (e) => e.preventDefault(), onclick: () => add(q) }, `＋ „${parsed.name}“${fmtQty(parsed) ? ' · ' + fmtQty(parsed) : ''}`));
+      matches.forEach(m => g.append(h('button', { class: 'chip', onmousedown: (e) => e.preventDefault(), onclick: () => add(fmtQty(parsed) ? `${fmtQty(parsed).replace('×', '')} ${m}` : m) }, emojiFor(m, guessCategory(m, S.meta.learned)) + ' ' + m)));
+      box.append(g); return;
+    }
+    const sugg = suggestionsFor(view);
+    if (!sugg.length) return;
+    box.append(h('div', { class: 'sugg-head muted small' }, sugg.some(x => x.count) ? 'Häufig gekauft' : 'Vorschläge'));
+    const g = h('div', { class: 'sugg open' });
+    sugg.forEach(x => g.append(h('button', { class: 'sugg-tile', onmousedown: (e) => e.preventDefault(), onclick: () => add(x.name) },
+      h('span', { class: 'tile-emoji' }, emojiFor(x.name, guessCategory(x.name, S.meta.learned))), h('span', { class: 'tile-name' }, x.name))));
     box.append(g);
-    return;
-  }
-  const sugg = suggestionsFor(list);
-  if (!sugg.length) return;
-  const hasFreq = sugg.some(s => s.count);
-  box.append(h('div', { class: 'sugg-head muted small' }, hasFreq ? 'Häufig gekauft – antippen zum Hinzufügen' : 'Vorschläge – antippen zum Hinzufügen'));
-  const g = h('div', { class: 'sugg open' });
-  sugg.forEach(s => g.append(h('button', { class: 'sugg-tile', onmousedown: (e) => e.preventDefault(), onclick: () => doAdd(s.name) },
-    h('span', { class: 'tile-emoji' }, emojiFor(s.name, guessCategory(s.name, S.meta.learned))), h('span', { class: 'tile-name' }, s.name))));
-  box.append(g);
-
-  async function doAdd(v) { query = ''; const inp = $('#addInput'); if (inp) inp.value = ''; await addToList(list, v); }
+  };
+  input.addEventListener('input', () => { q = input.value; draw(); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && input.value.trim()) add(input.value); });
+  openSheet(h('div', { class: 'add-sheet' },
+    h('div', { class: 'row space' }, h('h2', {}, 'Hinzufügen'), h('button', { class: 'btn sm primary', onclick: closeSheet }, 'Fertig')),
+    isFood ? h('div', { class: 'muted small' }, 'Wo kaufen? „Egal wo“ steht auf beiden Listen und wird überall abgehakt.') : null,
+    isFood ? where : null,
+    h('div', { class: 'add-bar' }, h('span', { class: 'add-plus' }, '＋'), input,
+      h('button', { class: 'clear-btn', 'aria-label': 'Leeren', onclick: () => { q = ''; input.value = ''; input.focus(); draw(); } }, '✕')),
+    box));
+  draw();
 }
 
 function editItem(it) {
@@ -328,7 +333,8 @@ function editItem(it) {
     drawUnits(); } }, u || 'Anzahl'))); };
   drawUnits();
   const cat = h('select', {}, ...orderFor(it.list).map(c => h('option', { value: c, selected: c === it.cat }, `${CATEGORIES[c].icon} ${CATEGORIES[c].name}`)));
-  const move = h('select', {}, ...Object.entries(LISTS).map(([id, l]) => h('option', { value: id, selected: id === it.list }, `${l.icon} ${l.name}`)));
+  const move = h('select', {}, h('option', { value: SHARED, selected: it.list === SHARED }, '🍎 Lebensmittel – egal wo (beide Listen)'),
+    ...Object.entries(LISTS).map(([id, l]) => h('option', { value: id, selected: id === it.list }, `${l.icon} ${FOOD.includes(id) ? 'nur ' : ''}${l.name}`)));
   openSheet(h('div', {},
     h('div', { class: 'row space' }, h('h2', {}, `${emojiFor(it.name, it.cat)} ${it.name}`), h('button', { class: 'icon-btn', onclick: closeSheet }, '✕')),
     h('div', { class: 'stepper' },
@@ -502,7 +508,7 @@ $('#btnSettings').addEventListener('click', openSettings);
     S = st;
     // Eingabefeld nicht unter den Fingern neu aufbauen
     const active = document.activeElement;
-    if (active && active.id === 'addInput' && tab !== 'angebote' && mod === 'einkauf') { renderTabs(); rerenderItemsOnly(); }
+    if (active && active.id === 'addInput' && tab !== 'angebote' && mod === 'einkauf') { renderList(LISTS[tab] ? tab : 'discounter'); renderTabs(); }
     else if (active?.hasAttribute?.('data-keep')) { renderTabs(); }
     else if (!$('#sheet').classList.contains('hidden') && active?.closest?.('#sheet') && /INPUT|SELECT|TEXTAREA/.test(active.tagName)) { renderTabs(); }
     else render();
@@ -513,13 +519,6 @@ $('#btnSettings').addEventListener('click', openSettings);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && offers && Date.now() - (offers._loaded || 0) > 3600e3) loadOffers(); });
 })();
 
-function rerenderItemsOnly() {
-  // Liste neu zeichnen, Fokus und Cursor im Eingabefeld behalten
-  const input = $('#addInput'); const sel = [input.selectionStart, input.selectionEnd];
-  renderList(LISTS[tab] ? tab : 'discounter');
-  const n = $('#addInput');
-  if (n) { n.value = query; n.focus({ preventScroll: true }); try { n.setSelectionRange(...sel); } catch {} }
-}
 
 // ---------- Kundenkarten & Händler-Apps ----------
 const APP = (id) => `https://apps.apple.com/de/app/id${id}`;

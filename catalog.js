@@ -38,12 +38,12 @@ const withRest = (first) => [...first, ...ALL.filter(c => !first.includes(c) && 
 // Reihenfolge = typischer Laufweg im Laden. In den Einstellungen änderbar.
 export const LISTS = {
   discounter: {
-    name: 'Discounter', sub: 'Aldi, Lidl, Penny, Netto', icon: '🛒', color: '#1f6feb',
+    name: 'Aldi & Co.', sub: 'Aldi, Lidl, Penny, Netto', icon: '🛒', color: '#1f6feb',
     retailers: ['aldi', 'lidl', 'penny', 'netto', 'norma'],
     order: withRest(['brot', 'obst', 'milch', 'fleisch', 'fisch', 'fruehstueck', 'kaffee', 'vorrat', 'konserven', 'gewuerze', 'backen', 'suess', 'getraenke', 'tk', 'haushalt', 'koerper', 'zahn', 'haare', 'tier']),
   },
   supermarkt: {
-    name: 'Supermarkt', sub: 'Edeka, Rewe, Kaufland', icon: '🧺', color: '#d6336c',
+    name: 'Rewe & Co.', sub: 'Rewe, Edeka, Kaufland', icon: '🧺', color: '#d6336c',
     retailers: ['edeka', 'rewe', 'kaufland', 'globus', 'marktkauf', 'tegut'],
     order: withRest(['obst', 'brot', 'fleisch', 'fisch', 'milch', 'fruehstueck', 'kaffee', 'vorrat', 'konserven', 'gewuerze', 'backen', 'suess', 'getraenke', 'tk', 'haushalt', 'koerper', 'zahn', 'haare', 'tier']),
   },
@@ -339,8 +339,10 @@ const STAPLES = ['Milch', 'Müllermilch', 'Proteindrink', 'Skyr', 'Proteinpuddin
   'Kartoffeln', 'Nudeln', 'Kaffee', 'Hackfleisch', 'Hähnchenbrust', 'Wasser', 'Klopapier', 'Brötchen', 'Salat', 'Karotten', 'Sahne', 'Quark',
   'Duschgel', 'Shampoo', 'Zahnpasta', 'Deo', 'Wattepads', 'Spülmittel', 'Waschmittel', 'Schrauben', 'Dübel', 'Blumenerde', 'Glühbirnen', 'Klebeband'];
 const rank = (n) => { const i = STAPLES.indexOf(n); return i < 0 ? 999 : i; };
-export const defaultSuggestions = (listId) =>
-  CATALOG.filter(c => [...c.lists].some(k => LIST_CODES[k] === listId)).sort((a, b) => rank(a.name) - rank(b.name));
+export const defaultSuggestions = (listId) => {
+  const ids = listId === 'food' ? ['discounter', 'supermarkt'] : [listId];
+  return CATALOG.filter(c => [...c.lists].some(k => ids.includes(LIST_CODES[k]))).sort((a, b) => rank(a.name) - rank(b.name));
+};
 
 export const norm = (s) => (s || '').toLowerCase()
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
