@@ -11,4 +11,4 @@ window.FIREBASE_CONFIG = {
 
 // Dropbox für den Bereich „Dokumente“: App-Key der eigenen Dropbox-App (öffentlich, kein Geheimnis; siehe DOKUMENTE.md).
 // Leer lassen = App-Key wird einmalig in der App eingegeben.
-window.DROPBOX_APP_KEY = "";
+window.DROPBOX_APP_KEY = "nwgakeh1x0t4vuf";
