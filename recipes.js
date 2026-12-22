@@ -695,7 +695,9 @@ function openShopping(ctx, meals, { title = 'Zutaten für die Woche', single = f
   const { h, S } = ctx;
   let includeShopped = false;
   const pantry = new Set([...(S.meta?.pantry || DEFAULT_PANTRY)].map(ingKey));
-  const listSel = h('select', {}, ...Object.entries(ctx.LISTS).filter(([id]) => ['supermarkt', 'discounter'].includes(id) || true).map(([id, l]) => h('option', { value: id, selected: id === (localStorage.getItem('rz-list') || 'supermarkt') }, `${l.icon} ${l.name}`)));
+  const savedList = localStorage.getItem('rz-list') || 'lebensmittel';
+  const listSel = h('select', {}, h('option', { value: 'lebensmittel', selected: savedList === 'lebensmittel' }, '🍎 Lebensmittel – egal wo (beide Listen)'),
+    ...Object.entries(ctx.LISTS).map(([id, l]) => h('option', { value: id, selected: id === savedList }, `${l.icon} ${['discounter', 'supermarkt'].includes(id) ? 'nur ' : ''}${l.name}`)));
   const box = h('div', {});
   let rows = [];
   const draw = () => {

@@ -478,3 +478,19 @@ textarea { font: inherit; font-size: 16px; color: var(--text); background: var(-
 .rz-import span { filter: none; opacity: 1; }
 /* Ziffern in der Serifenschrift auf Zeilenhöhe (keine Mediävalziffern) */
 .offer-price, .qty-input, .bday-date strong, .ag-day, .kid-age, .hero-num, .tx-big, .cook-count, .kpi-val, .stat-val, .rz-stock-n, .month-head { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; }
+
+/* Hinzufügen-Modus der Einkaufsliste */
+.add-panel { padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.add-panel .sugg { margin-bottom: 10px; }
+.add-done { display: block; width: calc(100% - 40px); margin: 6px 20px 8px; }
+.more-offers { margin: 10px 20px; }
+.more-offers summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 6px 0; }
+.more-offers .offers { padding: 6px 0 0; }
+.add-head { display: flex; justify-content: space-between; align-items: center; margin: 0 20px 6px; }
+.add-open { display: flex; align-items: center; gap: 10px; width: calc(100% - 40px); margin: 2px 20px 14px; padding: 14px 16px; background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); font-size: 16px; text-align: left; }
+.add-open .add-plus { font-size: 22px; line-height: 1; }
+.add-sheet .add-bar { margin: 10px 0 12px; }
+.add-sheet .sugg { padding: 0; }
+.add-sheet .sugg-head { margin: 4px 0 6px; }
+.tile-only { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: .04em; opacity: .75; white-space: nowrap; }
