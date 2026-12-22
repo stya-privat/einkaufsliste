@@ -150,6 +150,13 @@ Naturjoghurt|milch|🥣|ds
 Griechischer Joghurt|milch|🥣|s
 Quark|milch|🥣|ds
 Skyr|milch|🥣|ds
+Müllermilch|milch|🥛|ds
+Proteindrink|milch|🥤|ds
+Proteinpudding|milch|🍮|ds
+Protein-Joghurt|milch|🥣|ds
+Magerquark|milch|🥣|ds
+Proteinriegel|suess|🍫|dsr
+Proteinpulver|gesundheit|💪|r
 Sahne|milch|🥛|ds
 Schmand|milch|🥛|ds
 Crème fraîche|milch|🥛|s
@@ -328,7 +335,7 @@ export const CATALOG = RAW.trim().split('\n').map(l => {
 
 const LIST_CODES = { d: 'discounter', s: 'supermarkt', r: 'drogerie', b: 'baumarkt' };
 // Typische Grundbedarfe zuerst vorschlagen
-const STAPLES = ['Milch', 'Brot', 'Butter', 'Eier', 'Bananen', 'Äpfel', 'Tomaten', 'Gurke', 'Käse', 'Joghurt', 'Paprika', 'Zwiebeln',
+const STAPLES = ['Milch', 'Müllermilch', 'Proteindrink', 'Skyr', 'Proteinpudding', 'Magerquark', 'Brot', 'Butter', 'Eier', 'Bananen', 'Äpfel', 'Tomaten', 'Gurke', 'Käse', 'Joghurt', 'Paprika', 'Zwiebeln',
   'Kartoffeln', 'Nudeln', 'Kaffee', 'Hackfleisch', 'Hähnchenbrust', 'Wasser', 'Klopapier', 'Brötchen', 'Salat', 'Karotten', 'Sahne', 'Quark',
   'Duschgel', 'Shampoo', 'Zahnpasta', 'Deo', 'Wattepads', 'Spülmittel', 'Waschmittel', 'Schrauben', 'Dübel', 'Blumenerde', 'Glühbirnen', 'Klebeband'];
 const rank = (n) => { const i = STAPLES.indexOf(n); return i < 0 ? 999 : i; };
