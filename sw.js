@@ -1,8 +1,8 @@
 // Service Worker: App-Dateien offline verfügbar halten.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CORE = [
   './', 'index.html', 'styles.css', 'app.js', 'catalog.js', 'store.js', 'config.js', 'manifest.webmanifest',
-  'modules.js', 'icons.js', 'fonts/jost.woff2', 'fonts/cormorant-500.woff2', 'fonts/cormorant-600.woff2', 'fonts/cormorant-500i.woff2', 'calendar.js', 'calendar-core.js', 'family.js', 'valentin.js', 'valentin-core.js',
+  'modules.js', 'icons.js', 'keyboard.js', 'fonts/jost.woff2', 'fonts/cormorant-500.woff2', 'fonts/cormorant-600.woff2', 'fonts/cormorant-500i.woff2', 'calendar.js', 'calendar-core.js', 'family.js', 'valentin.js', 'valentin-core.js',
   'recipes.js', 'recipes-core.js', 'notion-import.js', 'cookingchef-start.js',
   'vendor/firebase-app.js', 'vendor/firebase-auth.js', 'vendor/firebase-firestore.js',
   'haushalt.html', 'finance/finance.css', 'finance/app.js', 'finance/store.js', 'finance/data.js', 'finance/categorize.js', 'finance/importers.js', 'finance/logic.js',
