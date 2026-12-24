@@ -282,7 +282,7 @@ function openAddSheet(view) {
   let target = isFood ? SHARED : view; let q = '';
   const where = h('div', { class: 'chips flush' });
   const drawWhere = () => where.replaceChildren(...[[SHARED, 'Egal wo'], ['discounter', `nur ${LISTS.discounter.name}`], ['supermarkt', `nur ${LISTS.supermarkt.name}`]]
-    .map(([id, label]) => h('button', { class: 'chip' + (target === id ? ' on' : ''), onclick: () => { target = id; drawWhere(); } }, label)));
+    .map(([id, label]) => h('button', { class: 'chip' + (target === id ? ' on' : ''), onmousedown: (e) => e.preventDefault(), onclick: () => { target = id; drawWhere(); } }, label)));
   if (isFood) drawWhere();
   const input = h('input', { id: 'addInput', type: 'text', placeholder: 'Was brauchst du? z. B. 2 Milch', autocomplete: 'off', autocorrect: 'off', enterkeyhint: 'done' });
   const box = h('div', { class: 'add-sugg' });
@@ -315,6 +315,8 @@ function openAddSheet(view) {
       h('button', { class: 'clear-btn', 'aria-label': 'Leeren', onclick: () => { q = ''; input.value = ''; input.focus(); draw(); } }, '✕')),
     box));
   draw();
+  // Muss direkt im Antippen passieren (kein setTimeout), sonst öffnet iOS die Tastatur nicht
+  input.focus({ preventScroll: true });
 }
 
 function editItem(it) {
